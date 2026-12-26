@@ -44,6 +44,19 @@ document.addEventListener('alpine:init', () => {
       this.initYearSelector();
       this.docId = params.get('docId');
       if (this.docId) await this.load();
+      // formData内のあらゆる変更（配列の追加削除やモーダル内の入力含む）を検知し、未保存状態を表す
+      let isFirstRun = true;
+      Alpine.effect(() => {
+        JSON.stringify(this.formData);
+        if (isFirstRun) { isFirstRun = false; return; }
+        this.isDirty = true;
+      });
+      // 未保存のまま画面遷移・タブを閉じようとした時にブラウザ標準の確認ダイアログを出す
+      window.addEventListener('beforeunload', (event) => {
+        if (!this.isDirty) return;
+        event.preventDefault();
+        event.returnValue = '';
+      });
     },
 
     async load() {
