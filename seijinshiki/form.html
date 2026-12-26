@@ -467,7 +467,7 @@
             <span><i class="fa-solid fa-receipt"></i> 領収情報</span>
             <label><input type="checkbox" x-model.boolean="formData.estimateInfo.isMiyuki"> 美ゆきさん扱い</label>
           </h2>
-          <table>
+          <table x-show="!formData.estimateInfo.isMiyuki">
             <tr>
               <th>領収日</th>
               <td><input type="date" x-model="formData.estimateInfo.receiptDate"></td>

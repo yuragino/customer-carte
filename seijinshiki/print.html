@@ -236,7 +236,7 @@
 
       <div class="card">
         <h2><i class="fa-solid fa-receipt"></i> 領収情報 <span class="ml-4 text-black" x-show="formData.estimateInfo.isMiyuki">※美ゆきさん扱い</span></h2>
-        <table>
+        <table x-show="!formData.estimateInfo.isMiyuki">
           <tr>
             <th>領収日</th>
             <td x-text="formatDateOnly(formData.estimateInfo.receiptDate)"></td>
