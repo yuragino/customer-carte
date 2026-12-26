@@ -62,7 +62,7 @@
             <tr>
               <th>ふりがな</th>
               <td><input type="text" id="basicInfo-kana" x-model="formData.basicInfo.kana"
-                x-init="$nextTick(() => bindAutoKana('basicInfo-name', 'basicInfo-kana', formData.basicInfo, 'kana'))"></td>
+                  x-init="$nextTick(() => bindAutoKana('basicInfo-name', 'basicInfo-kana', formData.basicInfo, 'kana'))"></td>
             </tr>
             <tr>
               <th>紹介者</th>
@@ -210,9 +210,7 @@
               <label for="meetingType">種別</label>
               <select id="meetingType" x-model="meetingForm.type" class="meeting-select">
                 <option value="着物打ち合わせ">着物打ち合わせ</option>
-                <option value="ヘア打ち合わせ">ヘア打ち合わせ</option>
-                <option value="お預かり">お預かり</option>
-                <option value="ヘア打ち合わせ＆お預かり">ヘア打ち合わせ＆お預かり</option>
+                <option value="ヘア＆着物打ち合わせ">ヘア＆着物打ち合わせ</option>
               </select>
             </div>
             <div class="mt-4">
