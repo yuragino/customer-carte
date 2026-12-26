@@ -95,11 +95,11 @@
             </tr>
             <tr>
               <th>身長</th>
-              <td><input type="number" x-model.number="formData.basicInfo.height" step="0.1"> cm</td>
+              <td><input type="number" x-model.number="formData.basicInfo.height" step="0.1" @keydown.up.prevent @keydown.down.prevent> cm</td>
             </tr>
             <tr>
               <th>足サイズ</th>
-              <td><input type="number" x-model.number="formData.basicInfo.footSize" step="0.1"> cm</td>
+              <td><input type="number" x-model.number="formData.basicInfo.footSize" step="0.1" @keydown.up.prevent @keydown.down.prevent> cm</td>
             </tr>
             <tr>
               <th>衣装</th>
@@ -386,7 +386,7 @@
                   <i class="fa-regular fa-circle-check"></i>
                 </label>
               </td>
-              <td><input type="number" x-model.number="formData.estimateInfo.kitsuke.price" class="!w-20 text-right">円</td>
+              <td><input type="number" x-model.number="formData.estimateInfo.kitsuke.price" class="!w-20 text-right" @keydown.up.prevent @keydown.down.prevent>円</td>
               <td></td>
             </tr>
 
@@ -422,7 +422,7 @@
                   </label>
                 </template>
               </td>
-              <td><input type="number" x-model.number="formData.estimateInfo.hairMake.price" class="!w-20 text-right">円</td>
+              <td><input type="number" x-model.number="formData.estimateInfo.hairMake.price" class="!w-20 text-right" @keydown.up.prevent @keydown.down.prevent>円</td>
               <td></td>
             </tr>
 
@@ -443,7 +443,7 @@
                     <i class="fa-regular fa-circle-check"></i>
                   </label>
                 </td>
-                <td><input type="number" x-model.number="item.price" class="!w-20 text-right">円</td>
+                <td><input type="number" x-model.number="item.price" class="!w-20 text-right" @keydown.up.prevent @keydown.down.prevent>円</td>
                 <td>
                   <button type="button" class="btn-del" @click="deleteOption(index)">
                     <i class="fa-solid fa-trash"></i>

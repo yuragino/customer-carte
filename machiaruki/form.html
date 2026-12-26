@@ -92,8 +92,8 @@
               <th class="text-left font-semibold bg-gray-100 p-2">人数</th>
               <td class="p-2">
                 <div class="flex gap-4">
-                  <div class="flex items-center gap-2">女:<input type="number" min="0" x-model.number="formData.femaleCount" @change="updateCustomerList" class="border rounded px-2 py-1 w-20"></div>
-                  <div class="flex items-center gap-2">男:<input type="number" min="0" x-model.number="formData.maleCount" @change="updateCustomerList" class="border rounded px-2 py-1 w-20"></div>
+                  <div class="flex items-center gap-2">女:<input type="number" min="0" x-model.number="formData.femaleCount" @change="updateCustomerList" class="border rounded px-2 py-1 w-20" @keydown.up.prevent @keydown.down.prevent></div>
+                  <div class="flex items-center gap-2">男:<input type="number" min="0" x-model.number="formData.maleCount" @change="updateCustomerList" class="border rounded px-2 py-1 w-20" @keydown.up.prevent @keydown.down.prevent></div>
                 </div>
               </td>
             </tr>
@@ -160,7 +160,7 @@
                     <label><input type="radio" :name="'bodyShape'+i" value="S" x-model="c.bodyShape">S</label>
                     <label><input type="radio" :name="'bodyShape'+i" value="M" x-model="c.bodyShape">M</label>
                     <label><input type="radio" :name="'bodyShape'+i" value="L" x-model="c.bodyShape">L</label>
-                    <input type="number" x-model.number="c.weight" class="border rounded w-16 ml-1 inline-block">
+                    <input type="number" x-model.number="c.weight" class="border rounded w-16 ml-1 inline-block" @keydown.up.prevent @keydown.down.prevent>
                     <span x-text="c.gender === 'female' ? '号' : 'kg'"></span>
                   </div>
                 </template>
@@ -173,13 +173,13 @@
                     <div class="mb-1 flex items-center gap-1">
                       <span>身長</span>
                       <input type="number" x-model.number="c.height" step="0.1" min="0"
-                        class="flex-1 border rounded px-2 py-1">
+                        class="flex-1 border rounded px-2 py-1" @keydown.up.prevent @keydown.down.prevent>
                       <span>cm</span>
                     </div>
                     <div class="flex items-center gap-1">
                       <span>足</span>
                       <input type="number" x-model.number="c.footSize" step="0.1" min="0"
-                        class="flex-1 border rounded px-2 py-1">
+                        class="flex-1 border rounded px-2 py-1" @keydown.up.prevent @keydown.down.prevent>
                       <span>cm</span>
                     </div>
                   </div>
@@ -195,7 +195,7 @@
                       <label class="block text-sm"><input type="radio" :name="'dressingType'+i" value="着付のみ" x-model="c.dressingType">着付のみ</label>
                     </div>
                     <div class="flex items-center gap-1">
-                      <input type="number" x-model.number="c.dressingPrice" class="border rounded w-24 px-2 py-1 text-right flex-1">
+                      <input type="number" x-model.number="c.dressingPrice" class="border rounded w-24 px-2 py-1 text-right flex-1" @keydown.up.prevent @keydown.down.prevent>
                       <span>円</span>
                     </div>
                   </div>
@@ -337,7 +337,7 @@
       </div>
       <div class="modal-form">
         <label>価格(円)</label>
-        <input type="number" x-model.number="rentalModal.input.price">
+        <input type="number" x-model.number="rentalModal.input.price" @keydown.up.prevent @keydown.down.prevent>
       </div>
       <button class="submit-btn" @click="addRentalItem()">追加登録</button>
     </div>
@@ -357,7 +357,7 @@
             <input type="number" min="0"
               x-model.number="discountModal.input.amount"
               @input="discountModal.adjustedPrice = discountModal.originalPrice - discountModal.input.amount"
-              class="discount-input"> 円
+              class="discount-input" @keydown.up.prevent @keydown.down.prevent> 円
           </span>
         </div>
         <div>

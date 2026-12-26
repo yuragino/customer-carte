@@ -150,7 +150,7 @@
               <template x-for="denom in denominations" :key="'current-' + denom">
                 <tr>
                   <td x-text="formatYen(denom)"></td>
-                  <td><input type="number" min="0" x-model.number="currentCounts[denom]" class="cash-count-input"></td>
+                  <td><input type="number" min="0" x-model.number="currentCounts[denom]" class="cash-count-input" @keydown.up.prevent @keydown.down.prevent></td>
                   <td x-text="formatYen(denom * (currentCounts[denom] || 0))"></td>
                 </tr>
               </template>
