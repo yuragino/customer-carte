@@ -2,6 +2,23 @@ main {
   max-width: 800px;
 }
 
+.delete-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 20px;
+  border-radius: 4px;
+  color: #dc3545;
+  border: 1px solid #dc3545;
+  background: none;
+  cursor: pointer;
+}
+
+.delete-btn:hover {
+  background: #dc3545;
+  color: #fff;
+}
+
 /* ラベル */
 .form-label {
   font-size: 1rem;

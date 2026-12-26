@@ -7,8 +7,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Custom Script -->
   <script type="module" src="../assets/js/general/customer-form.js"></script>
+  <!-- AutoKana（名前入力からふりがなを自動反映） -->
+  <script src="https://cdn.jsdelivr.net/npm/vanilla-autokana/dist/autokana.min.js" defer></script>
   <!-- Alpine.js -->
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
   <!-- Styles -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -38,22 +40,23 @@
         class="text-green-500 border border-green-500 p-2 rounded-md hover:bg-green-50" x-show="customerId">
         <i class="fas fa-calendar-plus"></i> 新規予約作成
       </a>
-      <button type="button" class="text-red-500 border border-red-500 p-2 rounded-md hover:bg-red-50" @click="deleteForm" x-show="customerId">
-        <i class="fa-regular fa-trash-can"></i> 削除する
+      <button type="button" class="delete-btn" @click="deleteForm" x-show="customerId">
+        <i class="fa-regular fa-trash-can"></i> 削除
       </button>
     </div>
     <div x-show="isLoading" class="text-center text-gray-500 mt-10">
       <i class="fa-solid fa-spinner fa-spin mr-2"></i>
       読み込み中...
     </div>
-    <form @submit.prevent="submitForm" class="bg-white p-4 rounded-lg shadow-md flex flex-col gap-3" x-show="!isLoading">
+    <form @submit.prevent="submitForm" @keydown.enter="$event.target.tagName !== 'TEXTAREA' && $event.preventDefault()" class="bg-white p-4 rounded-lg shadow-md flex flex-col gap-3" x-show="!isLoading">
       <div>
         <div class="form-label">お名前</div>
-        <input type="text" x-model="form.name" required />
+        <input type="text" id="customer-name" x-model="form.name" required />
       </div>
       <div>
         <div class="form-label">ふりがな</div>
-        <input type="text" x-model="form.kana" />
+        <input type="text" id="customer-kana" x-model="form.kana"
+          x-init="$nextTick(() => bindAutoKana('customer-name', 'customer-kana', form, 'kana'))">
       </div>
       <div>
         <div class="form-label">受付</div>
@@ -169,8 +172,8 @@
         <button
           type="submit"
           class="px-4 py-4 w-1/5 rounded-md text-white font-medium transition
-           focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-300
-           bg-blue-600 hover:bg-blue-700"
+           focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-300"
+          :class="isDirty ? 'bg-orange-600 hover:bg-orange-700 animate-pulse' : 'bg-blue-600 hover:bg-blue-700'"
           :disabled="isSaving">
           <span x-show="!isSaving" x-text="customerId ? '更新する' : '登録のみ行う'"></span>
           <span x-show="isSaving">保存中...</span>

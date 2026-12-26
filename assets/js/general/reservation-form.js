@@ -45,6 +45,7 @@ document.addEventListener('alpine:init', () => {
       pickupEventId: '',     // お預かりイベントID
     },
     isSaving: false,
+    isDirty: false, // 保存前の未反映の変更があるかどうか
     newImageFiles: [],
     newImagePreviews: [],
 
@@ -62,6 +63,21 @@ document.addEventListener('alpine:init', () => {
       } else if (customerId) {
         await this.loadCustomerData(customerId);
       }
+
+      // form内のあらゆる変更（配列の追加削除やモーダル内の入力含む）を検知し、未保存状態を表す
+      let isFirstRun = true;
+      Alpine.effect(() => {
+        JSON.stringify(this.form);
+        if (isFirstRun) { isFirstRun = false; return; }
+        this.isDirty = true;
+      });
+
+      // 未保存のまま画面遷移・タブを閉じようとした時にブラウザ標準の確認ダイアログを出す
+      window.addEventListener('beforeunload', (event) => {
+        if (!this.isDirty) return;
+        event.preventDefault();
+        event.returnValue = '';
+      });
     },
 
     // 顧客データをロードしてフォームに反映
@@ -244,6 +260,7 @@ document.addEventListener('alpine:init', () => {
           }
         }
 
+        this.isDirty = false;
         this.redirectToList();
       } catch (e) {
         handleError('予約の保存', e);

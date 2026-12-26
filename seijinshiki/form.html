@@ -38,7 +38,7 @@
   </header>
   <div class="cancellation-status" x-show="formData.isCanceled === true" x-cloak>この予約はすでにキャンセルされています</div>
   <main>
-    <form @submit.prevent="submitForm">
+    <form @submit.prevent="submitForm" @keydown.enter="$event.target.tagName !== 'TEXTAREA' && $event.preventDefault()">
       <fieldset :disabled="!user" class="border-0 p-0 m-0 min-w-0">
         <div class="card">
           <h2>
@@ -46,7 +46,7 @@
             <div class="title-actions" x-show="docId">
               <a :href="`print.html?year=${selectedYear}&docId=${docId}`" target="_blank" class="text-blue-500 underline underline-offset-3">印刷用ページ</a>
               <button type="button" class="delete-btn" @click="deleteForm">
-                <i class="fa-regular fa-trash-can"></i> カルテを削除
+                <i class="fa-regular fa-trash-can"></i> 削除
               </button>
             </div>
           </h2>
@@ -474,7 +474,7 @@
         </div>
 
         <div class="actions">
-          <button type="submit" class="btn register-btn" :disabled="isSubmitting"
+          <button type="submit" class="btn register-btn" :class="{ 'is-dirty': isDirty }" :disabled="isSubmitting"
             x-text="isSubmitting ? '処理中...' : (docId ? '更新' : '登録')"></button>
         </div>
 

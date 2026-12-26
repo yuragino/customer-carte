@@ -398,7 +398,7 @@ select {
     font-weight: bold;
 }
 
-.delete-container .delete-btn,
+.delete-btn,
 .delete-container .print-btn {
     display: inline-flex;
     align-items: center;
@@ -409,13 +409,13 @@ select {
     cursor: pointer;
 }
 
-.delete-container .delete-btn {
+.delete-btn {
     color: #dc3545;
     border: 1px solid #dc3545;
     background: none;
 }
 
-.delete-container .delete-btn:hover {
+.delete-btn:hover {
     background: #dc3545;
     color: #fff;
 }

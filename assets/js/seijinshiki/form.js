@@ -16,6 +16,7 @@ document.addEventListener('alpine:init', () => {
     // ===== 状態管理 =====
     docId: null,
     isSubmitting: false,
+    isDirty: false,     // 保存前の未反映の変更があるかどうか
     newYoutubeLink: '', // 新規入力用
 
     // --- フォーム全体のデータ ---
@@ -136,10 +137,12 @@ document.addEventListener('alpine:init', () => {
         if (this.docId) {
           await updateDoc(this.docRef, formDataToSave);
           await logFirestoreAction(COLLECTION_NAME, 'update', this.docId, formDataToSave);
+          this.isDirty = false;
           window.location.href = `./index.html?year=${this.selectedYear}`;
         } else {
           const newDocRef = await addDoc(collectionRef, { ...formDataToSave, createdAt: serverTimestamp() });
           await logFirestoreAction(COLLECTION_NAME, 'create', newDocRef.id, formDataToSave);
+          this.isDirty = false;
           window.location.href = `./index.html?year=${this.selectedYear}`;
         }
       } catch (error) {
