@@ -34,7 +34,7 @@
         <a :href="`./statistics.html?year=${selectedYear}`">統計情報</a>
         <a :href="`./index.html?year=${selectedYear}`" class="active">予約一覧</a>
         <a :href="`./image-list.html?year=${selectedYear}`">画像一覧</a>
-        <a :href="`./form.html?year=${selectedYear}`" x-show="user">新規登録</a>
+        <a :href="`./form.html?year=${selectedYear}`" :class="{'pointer-events-none opacity-40': !user}">新規登録</a>
       </nav>
     </div>
   </header>
@@ -48,7 +48,7 @@
         <button
           class="flex items-center gap-1.5 px-3 py-2 rounded-md text-gray-800 cursor-pointer
            bg-gradient-to-b from-gray-200 to-gray-400 shadow-sm border border-gray-300"
-          @click="openSettings = true"
+          @click="openSettingsModal()"
           title="設定を開く">
           <i class="fa-solid fa-gear text-gray-700"></i>
           <span class="font-medium">設定</span>
@@ -58,7 +58,7 @@
     <!-- 設定モーダル -->
     <div x-show="openSettings"
       class="fixed inset-0 flex items-center justify-center bg-black/40 z-50"
-      @click.self="openSettings = false" x-cloak>
+      @click.self="closeSettings()" x-cloak>
       <div class="bg-white rounded-lg shadow-lg p-6 w-[900px] max-w-[95vw] max-h-[85vh] overflow-y-auto">
         <h2 class="text-lg font-semibold mb-4">
           設定（<span x-text="selectedYear"></span>年）
@@ -113,7 +113,7 @@
 
         <div class="flex justify-end gap-3 mt-6">
           <button class="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
-            @click="openSettings = false">閉じる</button>
+            @click="closeSettings()">閉じる</button>
           <button class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
             @click="saveSettings">保存</button>
         </div>
@@ -127,7 +127,7 @@
           <th>代表者名</th>
           <th>個人名</th>
           <th>ブース</th>
-          <th>担当者</th>
+          <th class="col-shrink">担当者</th>
           <th>備考</th>
           <th>ステータス</th>
         </tr>
@@ -179,7 +179,7 @@
                   </template>
                 </select>
               </td>
-              <td>
+              <td class="col-shrink">
                 <div class="staff-checkboxes">
                   <template x-for="staff in staffOptions" :key="staff">
                     <label :class="{'disabled': group.representative.isCanceled}">

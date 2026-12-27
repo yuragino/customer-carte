@@ -16,7 +16,6 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://unpkg.com/sanitize.css">
   <link rel="stylesheet" href="../assets/css/common/layout.css">
-  <link rel="stylesheet" href="../assets/css/hanabi/form.css">
 </head>
 
 <body x-data="app">
@@ -24,9 +23,9 @@
     <div class="header-inner">
       <h1 class="header-title"><a href="../index.html">着付予約管理</a></h1>
       <div class="header-controls">
-        <button type="button" @click="prevYear()" class="year-nav-btn" aria-label="前年度">&lsaquo;</button>
-        <input type="number" min="2025" max="2060" step="1" x-model.number="selectedYear" @change="changeYear" class="text-black">
-        <button type="button" @click="nextYear()" class="year-nav-btn" aria-label="次年度">&rsaquo;</button>
+        <button type="button" @click="prevYear()" class="year-nav-btn" aria-label="前年度" :disabled="docId">&lsaquo;</button>
+        <input type="number" min="2025" max="2060" step="1" x-model.number="selectedYear" @change="changeYear" class="text-black" :disabled="docId">
+        <button type="button" @click="nextYear()" class="year-nav-btn" aria-label="次年度" :disabled="docId">&rsaquo;</button>
         <span>花火大会</span>
       </div>
       <nav class="header-nav">
@@ -39,230 +38,225 @@
     </div>
   </header>
 
-  <main>
-    <div class="cancellation-status" x-show="formData.representative.isCanceled === true" x-cloak>この予約はすでにキャンセルされています</div>
-    <div class="delete-container">
-      <button type="button" class="delete-btn" x-show="docId" @click="deleteForm">
-        <i class="fa-regular fa-trash-can"></i> 削除
-      </button>
-      <a :href="`./print.html?docId=${docId}`" target="_blank" class="print-btn" x-show="docId">
+  <main class="max-w-3xl mx-auto my-0 px-4 py-6 pb-20">
+    <div class="max-w-3xl mx-auto mb-5 p-4 bg-red-50 border border-red-200 rounded-lg text-center text-red-600" x-show="formData.representative.isCanceled === true" x-cloak>この予約はすでにキャンセルされています</div>
+    <div class="flex justify-between items-center mb-4">
+      <div class="flex items-center gap-3">
+        <button type="button" class="inline-flex items-center gap-1.5 px-5 py-2 rounded border border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition" x-show="docId" @click="deleteForm">
+          <i class="fa-regular fa-trash-can"></i> 削除
+        </button>
+        <button type="button" class="inline-flex items-center gap-1.5 px-5 py-2 rounded border transition"
+          :class="formData.representative.isCanceled ? 'bg-gray-700 border-gray-700 text-white' : 'border-orange-600 text-orange-600 hover:bg-orange-600 hover:text-white'"
+          x-show="docId"
+          @click="if (!formData.representative.isCanceled || confirm('キャンセルを解除しますか？')) { formData.representative.isCanceled = !formData.representative.isCanceled; submitForm(true); }">
+          <i class="fa-solid fa-ban"></i>
+          <span x-text="formData.representative.isCanceled ? 'キャンセル済み' : 'キャンセルにする'"></span>
+        </button>
+      </div>
+      <a :href="`./print.html?docId=${docId}`" target="_blank" class="inline-flex items-center gap-1.5 px-5 py-2 rounded border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white transition" x-show="docId">
         <i class="fa-solid fa-print"></i> 印刷用ページ
       </a>
     </div>
     <form @submit.prevent="submitForm" @keydown.enter="$event.target.tagName !== 'TEXTAREA' && $event.preventDefault()">
       <fieldset :disabled="!user" class="border-0 p-0 m-0 min-w-0">
-        <div class="form-section">
-          <h2 class="section-title">代表者情報</h2>
-          <div>
-            <table class="form-table">
-              <tr>
-                <th>予約方法</th>
-                <td>
-                  <label>
-                    <input type="radio" name="reservationMethod" value="じゃらん椿" @click="toggleRadio($event, 'reservationMethod')"
-                      :checked="formData.representative.reservationMethod === 'じゃらん椿'"> じゃらん椿
-                  </label>
-                  <label>
-                    <input type="radio" name="reservationMethod" value="じゃらん教室" @click="toggleRadio($event, 'reservationMethod')"
-                      :checked="formData.representative.reservationMethod === 'じゃらん教室'"> じゃらん教室
-                  </label>
-                  <label>
-                    <input type="radio" name="reservationMethod" value="アソビュー" @click="toggleRadio($event, 'reservationMethod')"
-                      :checked="formData.representative.reservationMethod === 'アソビュー'"> アソビュー
-                  </label>
-                  <label>
-                    <input type="radio" name="reservationMethod" value="ホームページ" @click="toggleRadio($event, 'reservationMethod')"
-                      :checked="formData.representative.reservationMethod === 'ホームページ'"> ホームページ
-                  </label>
+        <section class="bg-white rounded-lg shadow-sm px-8 py-4 mb-5">
+          <h2 class="text-xl font-bold text-slate-800 border-b border-gray-200 pb-2 mb-3 flex items-center gap-2">代表者情報</h2>
+          <table class="w-full border-collapse">
+            <tr class="border-b border-gray-100">
+              <th class="text-left font-semibold bg-gray-50 w-1/4 p-3 align-middle">予約方法</th>
+              <td class="p-3 align-middle flex flex-wrap gap-4 items-center">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="reservationMethod" value="じゃらん椿" @click="toggleRadio($event, 'reservationMethod')"
+                    :checked="formData.representative.reservationMethod === 'じゃらん椿'">じゃらん椿</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="reservationMethod" value="じゃらん教室" @click="toggleRadio($event, 'reservationMethod')"
+                    :checked="formData.representative.reservationMethod === 'じゃらん教室'">じゃらん教室</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="reservationMethod" value="アソビュー" @click="toggleRadio($event, 'reservationMethod')"
+                    :checked="formData.representative.reservationMethod === 'アソビュー'">アソビュー</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="reservationMethod" value="ホームページ" @click="toggleRadio($event, 'reservationMethod')"
+                    :checked="formData.representative.reservationMethod === 'ホームページ'">ホームページ</label>
+              </td>
+            </tr>
+            <tr class="border-b border-gray-100">
+              <th class="text-left font-semibold bg-gray-50 p-3 align-middle">代表者名</th>
+              <template x-if="!isNameSplit">
+                <td class="p-3 align-middle"><input type="text" id="rep-name" x-model="formData.representative.name" required class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-60"></td>
+              </template>
+              <template x-if="isNameSplit">
+                <td class="p-3 align-middle space-x-1">
+                  <input type="text" id="rep-lastName" x-model="formData.representative.lastName" required placeholder="姓" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-28">
+                  <input type="text" id="rep-firstName" x-model="formData.representative.firstName" required placeholder="名" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-28">
                 </td>
-              </tr>
-              <tr>
-                <th>代表者名</th>
-                <template x-if="!isNameSplit">
-                  <td><input type="text" id="rep-name" x-model="formData.representative.name" required class="middle-width"></td>
+              </template>
+            </tr>
+            <tr class="border-b border-gray-100">
+              <th class="text-left font-semibold bg-gray-50 p-3 align-middle">ふりがな</th>
+              <template x-if="!isNameSplit">
+                <td class="p-3 align-middle"><input type="text" id="rep-kana" x-model="formData.representative.kana" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-60"
+                  x-init="$nextTick(() => bindAutoKana('rep-name', 'rep-kana', formData.representative, 'kana'))"></td>
+              </template>
+              <template x-if="isNameSplit">
+                <td class="p-3 align-middle space-x-1">
+                  <input type="text" id="rep-lastNameKana" x-model="formData.representative.lastNameKana" placeholder="せい" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-28"
+                    x-init="$nextTick(() => bindAutoKana('rep-lastName', 'rep-lastNameKana', formData.representative, 'lastNameKana'))">
+                  <input type="text" id="rep-firstNameKana" x-model="formData.representative.firstNameKana" placeholder="めい" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-28"
+                    x-init="$nextTick(() => bindAutoKana('rep-firstName', 'rep-firstNameKana', formData.representative, 'firstNameKana'))">
+                </td>
+              </template>
+            </tr>
+            <tr class="border-b border-gray-100">
+              <th class="text-left font-semibold bg-gray-50 p-3 align-middle">来店時間</th>
+              <td class="p-3 align-middle"><input type="time" x-model="formData.representative.visitTime" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-60"></td>
+            </tr>
+            <tr class="border-b border-gray-100">
+              <th class="text-left font-semibold bg-gray-50 p-3 align-middle">人数</th>
+              <td class="p-3 align-middle">
+                女 <input type="number" min="0" x-model.number="formData.femaleCount" @change="updateCustomerList" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-16 mx-2" @keydown.up.prevent @keydown.down.prevent @wheel.prevent>
+                男 <input type="number" min="0" x-model.number="formData.maleCount" @change="updateCustomerList" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-16 mx-2" @keydown.up.prevent @keydown.down.prevent @wheel.prevent>
+              </td>
+            </tr>
+            <tr class="border-b border-gray-100">
+              <th class="text-left font-semibold bg-gray-50 p-3 align-middle">住所</th>
+              <td class="p-3 align-middle"><input type="text" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-[90%]" x-model="formData.representative.address"></td>
+            </tr>
+            <tr class="border-b border-gray-100">
+              <th class="text-left font-semibold bg-gray-50 p-3 align-middle">電話番号</th>
+              <td class="p-3 align-middle flex flex-wrap items-center gap-3">
+                <input type="tel" x-model="formData.representative.phone" inputmode="numeric" pattern="[0-9]*" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-60">
+                <button type="button" class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-3 py-1.5 rounded transition disabled:opacity-40 disabled:hover:bg-blue-600 disabled:cursor-not-allowed" :disabled="formData.representative.repeaterYears.length > 0" @click="checkRepeaterStatus()">リピート確認</button>
+                <button type="button" class="text-gray-400 hover:text-blue-600" title="リピート確認再実行" @click="checkRepeaterStatus()" x-show="formData.representative.repeaterYears.length > 0"><i class="fa-solid fa-rotate-right"></i></button>
+              </td>
+            </tr>
+            <tr class="border-b border-gray-100">
+              <th class="text-left font-semibold bg-gray-50 p-3 align-middle">交通手段</th>
+              <td class="p-3 align-middle">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="transportation" value="車" @click="toggleTransportation($event)"
+                    :checked="formData.representative.transportation === '車'">車</label>
+                <span class="inline-flex items-center gap-1.5 mr-4" x-show="formData.representative.transportation === '車'">
+                  <label class="inline-flex items-center px-3 py-1 rounded-full border text-sm cursor-pointer transition"
+                    :class="formData.representative.transportationDetail === '高速あり' ? 'bg-blue-700 border-blue-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-600'">
+                    <input type="radio" name="transportationDetail" value="高速あり" class="hidden" @click="toggleRadio($event, 'transportationDetail')"
+                      :checked="formData.representative.transportationDetail === '高速あり'"> 高速あり
+                  </label>
+                  <label class="inline-flex items-center px-3 py-1 rounded-full border text-sm cursor-pointer transition"
+                    :class="formData.representative.transportationDetail === '高速なし' ? 'bg-blue-700 border-blue-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-600'">
+                    <input type="radio" name="transportationDetail" value="高速なし" class="hidden" @click="toggleRadio($event, 'transportationDetail')"
+                      :checked="formData.representative.transportationDetail === '高速なし'"> 高速なし
+                  </label>
+                </span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer pl-4 border-l border-gray-300"><input type="radio" name="transportation" value="電車" @click="toggleTransportation($event)"
+                    :checked="formData.representative.transportation === '電車'">電車</label>
+                <span class="inline-flex items-center gap-1.5 mr-4" x-show="formData.representative.transportation === '電車'">
+                  <label class="inline-flex items-center px-3 py-1 rounded-full border text-sm cursor-pointer transition"
+                    :class="formData.representative.transportationDetail === 'JR' ? 'bg-blue-700 border-blue-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-600'">
+                    <input type="radio" name="transportationDetail" value="JR" class="hidden" @click="toggleRadio($event, 'transportationDetail')"
+                      :checked="formData.representative.transportationDetail === 'JR'"> JR
+                  </label>
+                  <label class="inline-flex items-center px-3 py-1 rounded-full border text-sm cursor-pointer transition"
+                    :class="formData.representative.transportationDetail === '東武' ? 'bg-blue-700 border-blue-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-600'">
+                    <input type="radio" name="transportationDetail" value="東武" class="hidden" @click="toggleRadio($event, 'transportationDetail')"
+                      :checked="formData.representative.transportationDetail === '東武'"> 東武
+                  </label>
+                </span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer pl-4 border-l border-gray-300"><input type="radio" name="transportation" value="送迎" @click="toggleTransportation($event)"
+                    :checked="formData.representative.transportation === '送迎'">送迎</label>
+              </td>
+            </tr>
+            <tr class="border-b border-gray-100">
+              <th class="text-left font-semibold bg-gray-50 p-3 align-middle">LINE</th>
+              <td class="p-3 align-middle flex flex-wrap gap-4 items-center">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="lineType" value="教室LINE" @click="toggleRadio($event, 'lineType')"
+                    :checked="formData.representative.lineType === '教室LINE'">教室LINE</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="lineType" value="椿LINE" @click="toggleRadio($event, 'lineType')"
+                    :checked="formData.representative.lineType === '椿LINE'">椿LINE</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="lineType" value="お客様LINE" @click="toggleRadio($event, 'lineType')"
+                    :checked="formData.representative.lineType === 'お客様LINE'">お客様LINE</label>
+              </td>
+            </tr>
+            <tr class="border-b border-gray-100">
+              <th class="text-left font-semibold bg-gray-50 p-3 align-middle">備考</th>
+              <td class="p-3 align-middle"><input type="text" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-[90%]" x-model="formData.representative.notes"></td>
+            </tr>
+            <tr class="border-b border-gray-100">
+              <th class="text-left font-semibold bg-gray-50 p-3 align-middle">リピーター</th>
+              <td class="p-3 align-middle">
+                <template x-if="formData.representative.repeaterYears.length === 0">
+                  <span class="text-gray-400 text-sm">未確認</span>
                 </template>
-                <template x-if="isNameSplit">
-                  <td>
-                    <input type="text" id="rep-lastName" x-model="formData.representative.lastName" required placeholder="姓" class="small-width">
-                    <input type="text" id="rep-firstName" x-model="formData.representative.firstName" required placeholder="名" class="small-width">
-                  </td>
+                <template x-if="formData.representative.repeaterYears.length > 0">
+                  <div class="flex items-center gap-2 text-sm">
+                    <span x-show="formData.representative.repeaterYears.includes(0)">新規</span>
+                    <span x-show="!formData.representative.repeaterYears.includes(0)" x-text="formData.representative.repeaterYears.join(', ')"></span>
+                    <input type="text" x-model="formData.representative.repeaterNote" placeholder="メモ" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300">
+                  </div>
                 </template>
-              </tr>
-              <tr>
-                <th>ふりがな</th>
-                <template x-if="!isNameSplit">
-                  <td><input type="text" id="rep-kana" x-model="formData.representative.kana" class="middle-width"
-                    x-init="$nextTick(() => bindAutoKana('rep-name', 'rep-kana', formData.representative, 'kana'))"></td>
-                </template>
-                <template x-if="isNameSplit">
-                  <td>
-                    <input type="text" id="rep-lastNameKana" x-model="formData.representative.lastNameKana" placeholder="せい" class="small-width"
-                      x-init="$nextTick(() => bindAutoKana('rep-lastName', 'rep-lastNameKana', formData.representative, 'lastNameKana'))">
-                    <input type="text" id="rep-firstNameKana" x-model="formData.representative.firstNameKana" placeholder="めい" class="small-width"
-                      x-init="$nextTick(() => bindAutoKana('rep-firstName', 'rep-firstNameKana', formData.representative, 'firstNameKana'))">
-                  </td>
-                </template>
-              </tr>
-              <tr>
-                <th>来店時間</th>
-                <td><input type="time" x-model="formData.representative.visitTime" class="middle-width"></td>
-              </tr>
-              <tr>
-                <th>人数</th>
-                <td class="person-count">
-                  女 <input type="number" min="0" x-model.number="formData.femaleCount" @change="updateCustomerList">
-                  男 <input type="number" min="0" x-model.number="formData.maleCount" @change="updateCustomerList">
-                </td>
-              </tr>
-              <tr>
-                <th>住所</th>
-                <td><input type="text" class="full-width" x-model="formData.representative.address"></td>
-              </tr>
-              <tr>
-                <th>電話番号</th>
-                <td><input type="tel" x-model="formData.representative.phone" inputmode="numeric" pattern="[0-9]*" class="middle-width"></td>
-              </tr>
-              <tr>
-                <th>交通手段</th>
-                <td>
-                  <label class="transport-label">
-                    <input type="radio" name="transportation" value="車" @click="toggleTransportation($event)"
-                      :checked="formData.representative.transportation === '車'"> 車
-                  </label>
-                  <span class="sub-option-group" x-show="formData.representative.transportation === '車'">
-                    <label class="chip-radio">
-                      <input type="radio" name="transportationDetail" value="高速あり" @click="toggleRadio($event, 'transportationDetail')"
-                        :checked="formData.representative.transportationDetail === '高速あり'"> 高速あり
-                    </label>
-                    <label class="chip-radio">
-                      <input type="radio" name="transportationDetail" value="高速なし" @click="toggleRadio($event, 'transportationDetail')"
-                        :checked="formData.representative.transportationDetail === '高速なし'"> 高速なし
-                    </label>
-                  </span>
-                  <label class="transport-label">
-                    <input type="radio" name="transportation" value="電車" @click="toggleTransportation($event)"
-                      :checked="formData.representative.transportation === '電車'"> 電車
-                  </label>
-                  <span class="sub-option-group" x-show="formData.representative.transportation === '電車'">
-                    <label class="chip-radio">
-                      <input type="radio" name="transportationDetail" value="JR" @click="toggleRadio($event, 'transportationDetail')"
-                        :checked="formData.representative.transportationDetail === 'JR'"> JR
-                    </label>
-                    <label class="chip-radio">
-                      <input type="radio" name="transportationDetail" value="東武" @click="toggleRadio($event, 'transportationDetail')"
-                        :checked="formData.representative.transportationDetail === '東武'"> 東武
-                    </label>
-                  </span>
-                  <label class="transport-label">
-                    <input type="radio" name="transportation" value="送迎" @click="toggleTransportation($event)"
-                      :checked="formData.representative.transportation === '送迎'"> 送迎
-                  </label>
-                </td>
-              </tr>
-              <tr>
-                <th>LINE</th>
-                <td>
-                  <label>
-                    <input type="radio" name="lineType" value="教室LINE" @click="toggleRadio($event, 'lineType')"
-                      :checked="formData.representative.lineType === '教室LINE'"> 教室LINE
-                  </label>
-                  <label>
-                    <input type="radio" name="lineType" value="椿LINE" @click="toggleRadio($event, 'lineType')"
-                      :checked="formData.representative.lineType === '椿LINE'"> 椿LINE
-                  </label>
-                  <label>
-                    <input type="radio" name="lineType" value="お客様LINE" @click="toggleRadio($event, 'lineType')"
-                      :checked="formData.representative.lineType === 'お客様LINE'"> お客様LINE
-                  </label>
-                </td>
-              </tr>
-              <tr>
-                <th>備考</th>
-                <td><input type="text" class="full-width" x-model="formData.representative.notes"></td>
-              </tr>
-              <tr>
-                <th>リピーター</th>
-                <td>
-                  <template x-if="formData.representative.repeaterYears.length === 0">
-                    <button type="button" class="checking-btn" @click="checkRepeaterStatus()">電話番号を照合してリピーターかどうかチェックする</button>
-                  </template>
-                  <template x-if="formData.representative.repeaterYears.length > 0">
-                    <div>
-                      <span x-show="formData.representative.repeaterYears.includes(0)">新規</span>
-                      <span x-show="!formData.representative.repeaterYears.includes(0)" x-text="formData.representative.repeaterYears.join(', ')"></span>
-                      <input type="text" x-model="formData.representative.repeaterNote" placeholder="メモ">
-                    </div>
-                  </template>
-                </td>
-              </tr>
-              <tr>
-                <th>お伝え事項</th>
-                <td>
-                  <label><input type="checkbox" x-model="formData.representative.checkpoints.rentalPage"> 浴衣レンタルページ</label>
-                  <label><input type="checkbox" x-model="formData.representative.checkpoints.footwearBag"> 履物バッグ</label>
-                  <label><input type="checkbox" x-model="formData.representative.checkpoints.price"> 料金</label>
-                  <label><input type="checkbox" x-model="formData.representative.checkpoints.location"> 当店の場所</label>
-                  <label><input type="checkbox" x-model="formData.representative.checkpoints.parking"> 駐車場</label>
-                </td>
-              </tr>
-              <tr>
-                <th>支払い区分</th>
-                <td>
-                  <label><input type="radio" name="paymentType" value="group" x-model="formData.representative.paymentType" @click="toggleRadio($event, 'paymentType')" :checked="formData.representative.paymentType === 'group'"> グループでまとめて</label>
-                  <label><input type="radio" name="paymentType" value="individual" x-model="formData.representative.paymentType" @click="toggleRadio($event, 'paymentType')" :checked="formData.representative.paymentType === 'individual'"> 個別で支払い</label>
-                </td>
-              </tr>
-            </table>
-          </div>
-        </div>
+              </td>
+            </tr>
+            <tr class="border-b border-gray-100">
+              <th class="text-left font-semibold bg-gray-50 p-3 align-middle">お伝え事項</th>
+              <td class="p-3 align-middle flex flex-wrap gap-4 items-center">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" x-model="formData.representative.checkpoints.rentalPage">浴衣レンタルページ</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" x-model="formData.representative.checkpoints.footwearBag">履物バッグ</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" x-model="formData.representative.checkpoints.price">料金</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" x-model="formData.representative.checkpoints.location">当店の場所</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" x-model="formData.representative.checkpoints.parking">駐車場</label>
+              </td>
+            </tr>
+            <tr>
+              <th class="text-left font-semibold bg-gray-50 p-3 align-middle">支払い区分</th>
+              <td class="p-3 align-middle flex flex-wrap gap-4 items-center">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="paymentType" value="group" x-model="formData.representative.paymentType" @click="toggleRadio($event, 'paymentType')" :checked="formData.representative.paymentType === 'group'">グループでまとめて</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="paymentType" value="individual" x-model="formData.representative.paymentType" @click="toggleRadio($event, 'paymentType')" :checked="formData.representative.paymentType === 'individual'">個別で支払い</label>
+              </td>
+            </tr>
+          </table>
+        </section>
 
-        <div class="customer-details-grid">
-          <div class="customer-column-header">
-            <div class="header-item">名前</div>
-            <div class="header-item">性別</div>
-            <div class="header-item">体型</div>
-            <div class="header-item">身長,足のサイズ</div>
-            <div class="header-item">着付種別</div>
-            <div class="header-item">オプション</div>
-            <div class="header-item">追加レンタル</div>
-            <div class="header-item">画像アップロード</div>
-            <div class="header-item">合計</div>
-            <div class="header-item" x-show="formData.representative.paymentType === 'individual'">支払い方法</div>
+        <div class="flex bg-white border border-gray-200 overflow-x-auto mb-5">
+          <div class="grid bg-gray-50 text-center flex-shrink-0 grid-rows-[80px_60px_90px_60px_60px_60px_60px_60px_60px_auto]">
+            <div class="flex items-center justify-center p-1.5 border-b border-r border-gray-200">名前</div>
+            <div class="flex items-center justify-center p-1.5 border-b border-r border-gray-200">性別</div>
+            <div class="flex items-center justify-center p-1.5 border-b border-r border-gray-200">体型</div>
+            <div class="flex items-center justify-center p-1.5 border-b border-r border-gray-200">身長,足のサイズ</div>
+            <div class="flex items-center justify-center p-1.5 border-b border-r border-gray-200">着付種別</div>
+            <div class="flex items-center justify-center p-1.5 border-b border-r border-gray-200">オプション</div>
+            <div class="flex items-center justify-center p-1.5 border-b border-r border-gray-200">追加レンタル</div>
+            <div class="flex items-center justify-center p-1.5 border-b border-r border-gray-200">画像アップロード</div>
+            <div class="flex items-center justify-center p-1.5 border-b border-r border-gray-200">合計</div>
+            <div class="flex items-center justify-center p-1.5 border-b border-r border-gray-200" x-show="formData.representative.paymentType === 'individual'">支払い方法</div>
           </div>
 
           <template x-for="(customer, customerIndex) in formData.customers" :key="customer.id">
-            <div class="customer-column">
-              <div class="form-cell flex flex-col">
+            <div class="grid flex-shrink-0 border-r border-gray-200 grid-rows-[80px_60px_90px_60px_60px_60px_60px_60px_60px_auto]">
+              <div class="p-2 border-b border-gray-200 flex items-center justify-center gap-1.5 flex-col">
                 <template x-if="!isNameSplit">
-                <input type="text" :id="'customer-kana-' + customerIndex" x-model="customer.kana" class="h-4 text-xs w-[191.8px]" placeholder="ふりがな"
+                <input type="text" :id="'customer-kana-' + customerIndex" x-model="customer.kana" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 h-4 text-xs w-[191.8px]" placeholder="ふりがな"
                   x-init="$nextTick(() => bindAutoKana('customer-name-' + customerIndex, 'customer-kana-' + customerIndex, customer, 'kana'))">
                 </template>
                 <template x-if="!isNameSplit">
-                <input type="text" :id="'customer-name-' + customerIndex" x-model="customer.name" placeholder="名前">
+                <input type="text" :id="'customer-name-' + customerIndex" x-model="customer.name" placeholder="名前" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300">
                 </template>
                 <template x-if="isNameSplit">
                 <div class="flex gap-1">
-                  <input type="text" :id="'customer-lastNameKana-' + customerIndex" x-model="customer.lastNameKana" class="h-4 text-xs small-width" placeholder="せい"
+                  <input type="text" :id="'customer-lastNameKana-' + customerIndex" x-model="customer.lastNameKana" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 h-4 text-xs w-28" placeholder="せい"
                     x-init="$nextTick(() => bindAutoKana('customer-lastName-' + customerIndex, 'customer-lastNameKana-' + customerIndex, customer, 'lastNameKana'))">
-                  <input type="text" :id="'customer-firstNameKana-' + customerIndex" x-model="customer.firstNameKana" class="h-4 text-xs small-width" placeholder="めい"
+                  <input type="text" :id="'customer-firstNameKana-' + customerIndex" x-model="customer.firstNameKana" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 h-4 text-xs w-28" placeholder="めい"
                     x-init="$nextTick(() => bindAutoKana('customer-firstName-' + customerIndex, 'customer-firstNameKana-' + customerIndex, customer, 'firstNameKana'))">
                 </div>
                 </template>
                 <template x-if="isNameSplit">
                 <div class="flex gap-1">
-                  <input type="text" :id="'customer-lastName-' + customerIndex" x-model="customer.lastName" placeholder="姓" class="small-width">
-                  <input type="text" :id="'customer-firstName-' + customerIndex" x-model="customer.firstName" placeholder="名" class="small-width">
+                  <input type="text" :id="'customer-lastName-' + customerIndex" x-model="customer.lastName" placeholder="姓" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-28">
+                  <input type="text" :id="'customer-firstName-' + customerIndex" x-model="customer.firstName" placeholder="名" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-28">
                 </div>
                 </template>
               </div>
-              <div class="form-cell">
-                <label><input type="radio" :name="'gender' + customerIndex" value="female" x-model="customer.gender"> 女</label>
-                <label><input type="radio" :name="'gender' + customerIndex" value="male" x-model="customer.gender"> 男</label>
-                <label><input type="checkbox" x-model="customer.isChild"> 子供</label>
+              <div class="p-2 border-b border-gray-200 flex items-center justify-center gap-4">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" :name="'gender' + customerIndex" value="female" x-model="customer.gender">女</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" :name="'gender' + customerIndex" value="male" x-model="customer.gender">男</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" x-model="customer.isChild">子供</label>
               </div>
-              <div class="form-cell body-shape-cell">
+              <div class="p-2 border-b border-gray-200 flex justify-center gap-1.5 flex-col items-stretch">
                 <div class="text-center">
-                  <select x-model="customer.bodyShape" class="body-shape-select">
+                  <select x-model="customer.bodyShape" class="border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-300 w-16 mr-1">
                     <option value="">--</option>
                     <option value="S">S</option>
                     <option value="M">M</option>
@@ -271,41 +265,45 @@
                     <option value="3L">3L</option>
                     <option value="5L">5L</option>
                   </select>
-                  <input type="number" class="small-input" x-model.number="customer.weight" min="0">
+                  <input type="number" class="border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-300 w-16" x-model.number="customer.weight" min="0" @keydown.up.prevent @keydown.down.prevent @wheel.prevent>
                   <span x-text="customer.gender === 'female' ? '号' : 'kg'"></span>
                 </div>
-                <input type="text" x-model="customer.bodyShapeMemo" placeholder="体型メモ" class="body-shape-memo-input">
+                <input type="text" x-model="customer.bodyShapeMemo" placeholder="体型メモ" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-full">
               </div>
-              <div class="form-cell">
-                身長 <input type="number" class="small-input" x-model.number="customer.height" min="0" step="0.1"> cm
-                足 <input type="number" class="small-input" x-model.number="customer.footSize" min="0" step="0.1"> cm
+              <div class="p-2 border-b border-gray-200 flex items-center justify-center gap-1.5">
+                身長 <input type="number" class="border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-300 w-16" x-model.number="customer.height" min="0" step="0.1" @keydown.up.prevent @keydown.down.prevent @wheel.prevent> cm
+                足 <input type="number" class="border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-300 w-16" x-model.number="customer.footSize" min="0" step="0.1" @keydown.up.prevent @keydown.down.prevent @wheel.prevent> cm
               </div>
-              <div class="form-cell">
-                <label><input type="radio" :name="'dressingType' + customerIndex" value="レンタル&着付" x-model="customer.dressingType"> レンタル＆着付</label>
-                <label><input type="radio" :name="'dressingType' + customerIndex" value="着付のみ" x-model="customer.dressingType"> 着付のみ</label>
+              <div class="p-2 border-b border-gray-200 flex items-center justify-center gap-4">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" :name="'dressingType' + customerIndex" value="レンタル&着付" x-model="customer.dressingType">レンタル＆着付</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" :name="'dressingType' + customerIndex" value="着付のみ" x-model="customer.dressingType">着付のみ</label>
               </div>
-              <div class="form-cell">
-                <label><input type="checkbox" x-model="customer.options.footwear"> 履き物</label>
-                <label x-show="customer.gender === 'female'"><input type="checkbox" x-model="customer.options.obiBag"> かごバッグ</label>
+              <div class="p-2 border-b border-gray-200 flex items-center justify-center gap-4">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" x-model="customer.options.footwear">履き物</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer" x-show="customer.gender === 'female'"><input type="checkbox" x-model="customer.options.obiBag">かごバッグ</label>
               </div>
               <!-- 追加レンタル -->
-              <div class="form-cell">
-                <ul class="rental-list">
+              <div class="p-2 border-b border-gray-200 flex items-center justify-center gap-1.5 flex-col">
+                <ul class="list-none p-0 m-0 flex flex-col gap-1 w-full">
                   <template x-for="(item, itemIndex) in customer.additionalRentals" :key="itemIndex">
-                    <li>
+                    <li class="flex justify-between items-center gap-1">
                       <span x-text="`${item.name} ${formatYen(item.price)}`"></span>
-                      <button type="button" class="delete-btn" @click="removeRentalItem(customerIndex, itemIndex)"><i class="fa-regular fa-trash-can"></i></button>
+                      <button type="button" class="text-gray-400 hover:text-red-500" @click="removeRentalItem(customerIndex, itemIndex)"><i class="fa-regular fa-trash-can"></i></button>
                     </li>
                   </template>
                 </ul>
-                <button type="button" class="add-btn" @click="openRentalModal(customerIndex)"><i class="fa-solid fa-circle-plus"></i></button>
+                <button type="button" class="inline-flex items-center gap-1 text-blue-700 hover:opacity-80 bg-transparent text-sm px-2 py-1" @click="openRentalModal(customerIndex)"><i class="fa-solid fa-circle-plus"></i> 追加</button>
               </div>
-              <div class="form-cell flex justify-around">
-                <div class="preview-container">
+              <div class="p-2 border-b border-gray-200 flex items-center justify-center gap-1.5">
+                <div class="flex gap-1 mt-1">
                   <!-- 保存済み -->
                   <template x-for="(url, imageIndex) in customer.imageUrls" :key="url">
-                    <div class="flex gap-1 border border-gray-400 p-1">
-                      <img :src="url" class="preview-image" @click="openImageModal(url)">
+                    <div class="flex gap-1 border border-gray-400 p-1 cursor-move"
+                      draggable="true"
+                      @dragstart="dragIndex = imageIndex"
+                      @dragover.prevent
+                      @drop="reorderImages(customer.imageUrls, dragIndex, imageIndex)">
+                      <img :src="url" class="w-10 h-10 object-cover rounded cursor-pointer" @click="openImageModal(url)">
                       <button type="button" class="btn-del" @click="removeMedia(customerIndex,'saved-image',imageIndex)">
                         <i class="fa-solid fa-trash"></i>
                       </button>
@@ -313,174 +311,179 @@
                   </template>
                   <!-- 新規追加プレビュー -->
                   <template x-for="(src, imageIndex) in customer.newImagePreviews" :key="src">
-                    <div class="flex gap-1 border border-gray-400 p-1">
-                      <img :src="src" class="preview-image" @click="openImageModal(src)">
+                    <div class="flex gap-1 border border-gray-400 p-1 cursor-move"
+                      draggable="true"
+                      @dragstart="dragIndex = imageIndex"
+                      @dragover.prevent
+                      @drop="reorderImages(customer.newImagePreviews, dragIndex, imageIndex)">
+                      <img :src="src" class="w-10 h-10 object-cover rounded cursor-pointer" @click="openImageModal(src)">
                       <button type="button" class="btn-del" @click="removeMedia(customerIndex,'new-image',imageIndex)">
                         <i class="fa-solid fa-trash"></i>
                       </button>
                     </div>
                   </template>
                 </div>
-                <label class="file-upload-label">
-                  <i class="fa-solid fa-camera"></i>
-                  <input type="file" multiple accept="image/*" @change="prepareMediaPreview($event, customerIndex)">
+                <label class="inline-flex items-center justify-center bg-gray-200 hover:bg-gray-300 rounded-md w-10 h-10 transition cursor-pointer">
+                  <i class="fa-solid fa-camera text-gray-600 text-lg"></i>
+                  <input type="file" multiple accept="image/*" class="hidden" @change="prepareMediaPreview($event, customerIndex)">
                 </label>
               </div>
-              <div class="form-cell">
+              <div class="p-2 border-b border-gray-200 flex items-center justify-center gap-1.5">
                 <div x-show="formData.representative.reservationMethod && formData.representative.reservationMethod !== 'ホームページ'">
                   前払：<span x-text="formatYen(calculateCustomerPrepayment(customer))"></span>
                 </div>
                 <div x-show="calculateCustomerOnSitePayment(customer) > 0">
                   現地：
-                  <span class="discounted" x-show="customer.discountAmount">
-                    <span class="old-price" x-text="formatYen(calculateCustomerOnSitePayment(customer))"></span>
+                  <span class="font-semibold text-red-500" x-show="customer.discountAmount">
+                    <span class="line-through text-gray-500 mr-1" x-text="formatYen(calculateCustomerOnSitePayment(customer))"></span>
                     →
-                    <span :class="customer.discountAmount < 0 ? 'increased-price' : 'new-price'" x-text="formatYen(calculateCustomerOnSitePaymentAdjusted(customer))"></span>
+                    <span :class="customer.discountAmount < 0 ? 'text-red-500 font-bold' : 'text-green-600 font-bold'" x-text="formatYen(calculateCustomerOnSitePaymentAdjusted(customer))"></span>
                   </span>
                   <span x-text="formatYen(calculateCustomerOnSitePayment(customer))" x-show="!customer.discountAmount"></span>
-                  <button type="button" class="edit-btn" @click="openDiscountModal(customerIndex)">
+                  <button type="button" class="bg-transparent text-gray-500 hover:text-blue-600 ml-1" @click="openDiscountModal(customerIndex)">
                     <i class="fa-solid fa-pen"></i>
                   </button>
                 </div>
               </div>
               <!-- 個別の支払い方法 -->
-              <div class="form-cell" x-show="formData.representative.paymentType==='individual'">
-                <label><input type="radio" :name="'paymentMethod' + customerIndex" value="現金" x-model="customer.paymentMethod" @click="toggleCustomerRadio($event, 'paymentMethod', customerIndex)" :checked="customer.paymentMethod === '現金'"> 現金</label>
-                <label><input type="radio" :name="'paymentMethod' + customerIndex" value="PayPay" x-model="customer.paymentMethod" @click="toggleCustomerRadio($event, 'paymentMethod', customerIndex)" :checked="customer.paymentMethod === 'PayPay'"> PayPay</label>
-                <label><input type="radio" :name="'paymentMethod' + customerIndex" value="振込" x-model="customer.paymentMethod" @click="toggleCustomerRadio($event, 'paymentMethod', customerIndex)" :checked="customer.paymentMethod === '振込'"> 振込</label>
-                <input type="text" x-model="customer.paymentNote" placeholder="支払いに関するメモ" class="payment-note-input">
+              <div class="p-2 border-b border-gray-200 flex items-center justify-center gap-4" x-show="formData.representative.paymentType==='individual'">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" :name="'paymentMethod' + customerIndex" value="現金" x-model="customer.paymentMethod" @click="toggleCustomerRadio($event, 'paymentMethod', customerIndex)" :checked="customer.paymentMethod === '現金'">現金</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" :name="'paymentMethod' + customerIndex" value="PayPay" x-model="customer.paymentMethod" @click="toggleCustomerRadio($event, 'paymentMethod', customerIndex)" :checked="customer.paymentMethod === 'PayPay'">PayPay</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" :name="'paymentMethod' + customerIndex" value="振込" x-model="customer.paymentMethod" @click="toggleCustomerRadio($event, 'paymentMethod', customerIndex)" :checked="customer.paymentMethod === '振込'">振込</label>
+                <input type="text" x-model="customer.paymentNote" placeholder="支払いに関するメモ" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 flex-1 min-w-0">
               </div>
             </div>
           </template>
         </div>
 
-        <div class="form-section totals-section">
-          <span>グループ合計</span>
-          <span x-show="formData.representative.reservationMethod && formData.representative.reservationMethod !== 'ホームページ'">
+        <section class="bg-white rounded-lg shadow-sm px-8 py-4 mb-5 space-y-2">
+          <span class="text-lg font-semibold">グループ合計</span>
+          <span class="text-lg" x-show="formData.representative.reservationMethod && formData.representative.reservationMethod !== 'ホームページ'">
             前払：<span x-text="formatYen(totalPrepayment)"></span>
           </span>
-          <span x-show="totalOnSitePayment > 0">
+          <span class="text-lg" x-show="totalOnSitePayment > 0">
             現地：
             <!-- 金額調整がある場合は線付きで表示 -->
-            <span class="discounted" x-show="formData.customers.some(c => c.discountAmount)">
-              <span class="old-price" x-text="formatYen(totalOnSitePayment)"></span>
+            <span class="font-semibold text-red-500" x-show="formData.customers.some(c => c.discountAmount)">
+              <span class="line-through text-gray-500 mr-1" x-text="formatYen(totalOnSitePayment)"></span>
               →
-              <span :class="totalOnSitePaymentAdjusted > totalOnSitePayment ? 'increased-price' : 'new-price'" x-text="formatYen(totalOnSitePaymentAdjusted)"></span>
+              <span :class="totalOnSitePaymentAdjusted > totalOnSitePayment ? 'text-red-500 font-bold' : 'text-green-600 font-bold'" x-text="formatYen(totalOnSitePaymentAdjusted)"></span>
             </span>
             <span x-text="formatYen(totalOnSitePayment)" x-show="!formData.customers.some(c => c.discountAmount)"></span>
-            <button type="button" class="payment-status-btn" :class="{ 'is-paid': formData.representative.isPaid }"
+            <button type="button" class="ml-2.5 px-2.5 py-1 text-sm rounded-full border transition"
+              :class="formData.representative.isPaid ? 'bg-green-600 border-green-600 text-white' : 'bg-gray-100 border-gray-300 text-gray-600'"
               @click="if (!formData.representative.isPaid || confirm('未決済に戻しますか？')) formData.representative.isPaid = !formData.representative.isPaid">
               <i class="fa-solid fa-check" x-show="formData.representative.isPaid"></i>
               <span x-text="formData.representative.isPaid ? '決済済み' : '決済済みにする'"></span>
             </button>
           </span>
-          <div class="group-payment-method" x-show="formData.representative.paymentType === 'group'">
+          <div class="flex items-center gap-2 mt-2" x-show="formData.representative.paymentType === 'group'">
             支払い方法：
-            <label><input type="radio" name="groupPaymentMethod" value="現金" x-model="formData.representative.groupPaymentMethod" @click="toggleRadio($event, 'groupPaymentMethod')" :checked="formData.representative.groupPaymentMethod === '現金'"> 現金</label>
-            <label><input type="radio" name="groupPaymentMethod" value="PayPay" x-model="formData.representative.groupPaymentMethod" @click="toggleRadio($event, 'groupPaymentMethod')" :checked="formData.representative.groupPaymentMethod === 'PayPay'"> PayPay</label>
-            <label><input type="radio" name="groupPaymentMethod" value="振込" x-model="formData.representative.groupPaymentMethod" @click="toggleRadio($event, 'groupPaymentMethod')" :checked="formData.representative.groupPaymentMethod === '振込'"> 振込</label>
-            <input type="text" x-model="formData.representative.groupPaymentNote" placeholder="支払いに関するメモ" class="payment-note-input">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="groupPaymentMethod" value="現金" x-model="formData.representative.groupPaymentMethod" @click="toggleRadio($event, 'groupPaymentMethod')" :checked="formData.representative.groupPaymentMethod === '現金'">現金</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="groupPaymentMethod" value="PayPay" x-model="formData.representative.groupPaymentMethod" @click="toggleRadio($event, 'groupPaymentMethod')" :checked="formData.representative.groupPaymentMethod === 'PayPay'">PayPay</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="groupPaymentMethod" value="振込" x-model="formData.representative.groupPaymentMethod" @click="toggleRadio($event, 'groupPaymentMethod')" :checked="formData.representative.groupPaymentMethod === '振込'">振込</label>
+            <input type="text" x-model="formData.representative.groupPaymentNote" placeholder="支払いに関するメモ" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 flex-1 min-w-0">
           </div>
-          <button type="button" class="receipt-open-btn" @click="receiptModal.isOpen = true" x-show="totalOnSitePayment > 0 || totalPrepayment > 0">
+          <button type="button" class="block mt-3 px-5 py-2.5 text-sm font-semibold text-gray-800 bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200 transition" @click="receiptModal.isOpen = true" x-show="totalOnSitePayment > 0 || totalPrepayment > 0">
             <i class="fa-solid fa-receipt"></i> お客様に会計を見せる
           </button>
-        </div>
+        </section>
 
-        <div class="submit-container">
-          <button type="submit" class="submit-btn" :class="{ 'is-dirty': isDirty }" :disabled="isSubmitting"
+
+        <div class="fixed bottom-0 inset-x-0 z-40 bg-white/85 backdrop-blur-sm border-t border-gray-200 px-4 py-3 flex items-center justify-center gap-4">
+          <button type="submit"
+            class="text-white font-medium px-8 py-2.5 rounded transition disabled:opacity-50"
+            :class="isDirty ? 'bg-orange-600 hover:bg-orange-700 animate-pulse' : 'bg-gray-800 hover:bg-gray-900'"
+            :disabled="isSubmitting"
             x-text="isSubmitting ? '処理中...' : (docId ? '更新' : '登録')"></button>
-        </div>
-        <div class="cancellation-status" x-show="docId != null">
-          <label for="cancellation-toggle">
-            <input type="checkbox" id="cancellation-toggle" x-model="formData.representative.isCanceled">
-            <span>キャンセルの時はここにチェックをつけて更新</span>
-          </label>
         </div>
       </fieldset>
     </form>
   </main>
 
-  <div class="modal-overlay" x-show="rentalModal.isOpen" @click="rentalModal.isOpen = false" x-cloak>
-    <div class="modal-content" @click.stop>
-      <h3>レンタル追加登録</h3>
-      <div class="modal-form">
-        <label>項目</label>
-        <input type="text" x-model="rentalModal.input.name">
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" x-show="rentalModal.isOpen" @click="rentalModal.isOpen = false" x-cloak>
+    <div class="bg-white rounded-lg shadow-lg p-8 w-[90%] max-w-[400px] text-center" @click.stop>
+      <h3 class="text-lg font-bold mb-4">レンタル追加登録</h3>
+      <div class="flex items-center gap-2 justify-center my-3">
+        <label class="w-20 text-right text-sm text-gray-600">項目</label>
+        <input type="text" x-model="rentalModal.input.name" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-48">
       </div>
-      <div class="modal-form">
-        <label>価格(円)</label>
-        <input type="number" x-model.number="rentalModal.input.price">
+      <div class="flex items-center gap-2 justify-center my-3">
+        <label class="w-20 text-right text-sm text-gray-600">価格(円)</label>
+        <input type="number" x-model.number="rentalModal.input.price" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-48" @keydown.up.prevent @keydown.down.prevent @wheel.prevent>
       </div>
-      <button class="submit-btn" @click="addRentalItem()">追加登録</button>
+      <button class="bg-gray-800 hover:bg-gray-900 text-white font-medium px-8 py-2.5 rounded transition mt-2" @click="addRentalItem()">追加登録</button>
     </div>
   </div>
 
-  <div class="modal-overlay" x-show="discountModal.isOpen" @click="discountModal.isOpen = false" x-cloak>
-    <div class="modal-content discount-modal" @click.stop>
-      <h3>現地支払い金額の修正</h3>
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" x-show="discountModal.isOpen" @click="discountModal.isOpen = false" x-cloak>
+    <div class="bg-white rounded-lg shadow-lg p-8 w-[90%] max-w-[420px] text-center" @click.stop>
+      <h3 class="text-lg font-bold mb-4">現地支払い金額の修正</h3>
 
-      <div class="price-box">
-        <div>
-          <span class="label">元の金額</span>
-          <span class="value" x-text="formatYen(discountModal.originalPrice)"></span>
+      <div class="mb-5 space-y-1">
+        <div class="flex justify-between items-center py-1.5 border-b border-gray-100">
+          <span class="font-semibold text-gray-700">元の金額</span>
+          <span class="font-bold text-gray-600" x-text="formatYen(discountModal.originalPrice)"></span>
         </div>
-        <div>
-          <span class="label">区分</span>
-          <span class="value">
-            <label class="chip-radio">
-              <input type="radio" name="discountType" value="discount" @click="discountModal.input.type = 'discount'"
+        <div class="flex justify-between items-center py-1.5 border-b border-gray-100">
+          <span class="font-semibold text-gray-700">区分</span>
+          <span class="font-bold text-gray-600 flex items-center gap-1.5">
+            <label class="inline-flex items-center px-3 py-1 rounded-full border text-sm cursor-pointer transition"
+              :class="discountModal.input.type === 'discount' ? 'bg-blue-700 border-blue-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-600'">
+              <input type="radio" name="discountType" value="discount" class="hidden" @click="discountModal.input.type = 'discount'"
                 :checked="discountModal.input.type === 'discount'"> 値引き
             </label>
-            <label class="chip-radio">
-              <input type="radio" name="discountType" value="surcharge" @click="discountModal.input.type = 'surcharge'"
+            <label class="inline-flex items-center px-3 py-1 rounded-full border text-sm cursor-pointer transition"
+              :class="discountModal.input.type === 'surcharge' ? 'bg-blue-700 border-blue-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-600'">
+              <input type="radio" name="discountType" value="surcharge" class="hidden" @click="discountModal.input.type = 'surcharge'"
                 :checked="discountModal.input.type === 'surcharge'"> 追加請求
             </label>
           </span>
         </div>
-        <div>
-          <span class="label">金額</span>
-          <span class="value">
-            <input type="number" min="0" x-model.number="discountModal.input.amount" class="discount-input"> 円
+        <div class="flex justify-between items-center py-1.5 border-b border-gray-100">
+          <span class="font-semibold text-gray-700">金額</span>
+          <span class="font-bold text-gray-600">
+            <input type="number" min="0" x-model.number="discountModal.input.amount" class="border border-gray-300 rounded px-2 py-1 w-24 text-right focus:outline-none focus:ring-1 focus:ring-blue-300" @keydown.up.prevent @keydown.down.prevent @wheel.prevent> 円
           </span>
         </div>
-        <div>
-          <span class="label">修正後の金額</span>
-          <span class="value adjusted" x-text="formatYen(discountModal.originalPrice - (discountModal.input.type === 'surcharge' ? -1 : 1) * (discountModal.input.amount || 0))"></span>
+        <div class="flex justify-between items-center py-1.5 border-b border-gray-100">
+          <span class="font-semibold text-gray-700">修正後の金額</span>
+          <span class="text-green-600 font-bold" x-text="formatYen(discountModal.originalPrice - (discountModal.input.type === 'surcharge' ? -1 : 1) * (discountModal.input.amount || 0))"></span>
         </div>
-        <div class="memo-row">
-          <label>メモ</label>
-          <textarea x-model="discountModal.input.memo" rows="3" class="memo-textarea"></textarea>
+        <div class="text-left pt-2">
+          <label class="block text-sm text-gray-600 mb-1">メモ</label>
+          <textarea x-model="discountModal.input.memo" rows="3" class="border border-gray-300 rounded px-2 py-2 w-full resize-y focus:outline-none focus:ring-1 focus:ring-blue-300"></textarea>
         </div>
       </div>
-      <button class="submit-btn" @click="applyDiscount()">確定</button>
+      <button class="bg-gray-800 hover:bg-gray-900 text-white font-medium px-8 py-2.5 rounded transition" @click="applyDiscount()">確定</button>
     </div>
   </div>
 
-  <div class="modal-overlay receipt-overlay" x-show="receiptModal.isOpen" @click="receiptModal.isOpen = false" x-cloak>
-    <div class="modal-content receipt-modal" @click.stop>
-      <button type="button" class="receipt-close-btn" @click="receiptModal.isOpen = false">
+  <div class="fixed inset-0 flex items-center justify-center z-[2000]" style="background-color: rgba(20, 20, 20, 0.96);" x-show="receiptModal.isOpen" @click="receiptModal.isOpen = false" x-cloak>
+    <div class="relative w-[90vw] max-w-[640px] py-16 px-14 text-left bg-white rounded-lg" @click.stop>
+      <button type="button" class="absolute top-4 right-4 bg-transparent border-none text-2xl text-gray-400 hover:text-gray-600 leading-none" @click="receiptModal.isOpen = false">
         <i class="fa-solid fa-xmark"></i>
       </button>
-      <div class="receipt-representative">代表者：<span x-text="formData.representative.name"></span> 様</div>
-      <ul class="receipt-items">
+      <div class="text-xl font-semibold text-gray-800 mb-5">代表者：<span x-text="formData.representative.name"></span> 様</div>
+      <ul class="list-none m-0 p-0">
         <template x-for="item in receiptItems" :key="item.label + item.price + item.variant">
-          <li>
-            <span class="receipt-item-label">
+          <li class="flex justify-between items-center py-[18px] border-b border-gray-200 text-xl text-gray-800">
+            <span class="flex items-center gap-2.5 flex-nowrap whitespace-nowrap">
               <span x-text="item.label"></span>
               <span x-show="item.variant === 'adult'">（大人）</span>
-              <span x-show="item.variant === 'child'">（子供<img src="../assets/img/child-icon.png" alt="" class="receipt-item-icon-inline">）</span>
-              <span x-show="item.qty > 1" x-text="'× ' + item.qty"></span>
-              <img src="../assets/img/geta-icon.png" alt="" class="receipt-item-icon" x-show="item.label === 'レンタル履き物'">
+              <span x-show="item.variant === 'child'">（子供<img src="../assets/img/child-icon.png" alt="" class="inline-block w-5 h-5 object-contain align-[-4px] mx-px shrink-0">）</span>
+              <span x-show="item.qty > 1" x-text="formatYen(item.price) + ' × ' + item.qty"></span>
+              <img src="../assets/img/geta-icon.png" alt="" class="w-7 h-7 object-contain" x-show="item.label === 'レンタル履き物'">
             </span>
             <span x-text="formatYen(item.price * item.qty)"></span>
           </li>
         </template>
-        <li x-show="totalDiscount">
+        <li class="flex justify-between items-center py-[18px] border-b border-gray-200 text-xl text-gray-800" x-show="totalDiscount">
           <span x-text="totalDiscount > 0 ? '値引き' : '追加請求'"></span>
           <span x-text="formatYen(-totalDiscount)"></span>
         </li>
       </ul>
-      <div class="receipt-total">
+      <div class="flex justify-between items-baseline mt-6 pt-6 border-t-2 border-gray-800 text-[2.2rem] font-bold text-gray-900">
         <span>合計</span>
         <span x-text="formatYen(totalOnSitePaymentAdjusted)"></span>
       </div>

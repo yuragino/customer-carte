@@ -14,11 +14,15 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://unpkg.com/sanitize.css">
   <link rel="stylesheet" href="../assets/css/common/layout.css">
-  <link rel="stylesheet" href="../assets/css/seijinshiki/print.css">
+  <style>
+    @media print {
+      @page { size: A4; margin: 0 10mm; }
+    }
+  </style>
 </head>
 
-<body x-data="app">
-  <header class="header">
+<body x-data="app" class="bg-gray-100">
+  <header class="header print:hidden">
     <div class="header-inner">
       <h1 class="header-title"><a href="../index.html">着付予約管理</a></h1>
       <div class="header-controls">
@@ -29,222 +33,178 @@
     </div>
   </header>
 
-  <main>
-    <div class="page" x-show="formData.basicInfo" x-cloak>
-      <h1 class="text-2xl font-bold mb-6" x-text="`${selectedYear}成人式着付受付`"></h1>
-      <div class="card">
-        <h2><i class="fa-regular fa-circle-user"></i> 基本情報</h2>
-        <table>
-          <tr>
-            <th>予約受付日</th>
-            <td x-text="formatDateOnly(formData.basicInfo.reservationDate)"></td>
-          </tr>
-          <tr>
-            <th>名前</th>
-            <td>
-              <span class="furigana" x-text="formData.basicInfo.kana"></span>
-              <span class="name" x-text="formData.basicInfo.name"></span>
-              様
+  <main class="page max-w-[210mm] w-full print:w-full min-h-[297mm] print:min-h-0 mx-auto my-0 p-0 bg-white shadow-[0_0_15px_rgba(0,0,0,0.1)] print:shadow-none box-border text-black font-['Helvetica_Neue',Arial,'Hiragino_Sans',Meiryo,sans-serif] text-base leading-relaxed" x-show="formData.basicInfo" x-cloak>
+
+    <header class="flex justify-between items-center border-b-[3px] border-[#333] pb-2 mb-2">
+      <h1 class="text-2xl text-[#4a4a4a] font-semibold print:text-black" x-text="`${selectedYear}成人式着付受付`"></h1>
+    </header>
+
+    <!-- 基本情報 -->
+    <section class="my-[5mm]">
+      <h2 class="text-sm font-semibold tracking-wide text-gray-500 mb-2">基本情報</h2>
+      <table class="w-full border-collapse">
+        <tr>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold w-[17%]">予約受付日</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top w-[35%]" x-text="formData.basicInfo.reservationDate ? formatDateOnly(formData.basicInfo.reservationDate) : ''"></td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold w-[17%]">名前</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top w-[35%]">
+            <span class="block text-sm text-[#666]" x-text="formData.basicInfo.kana"></span>
+            <span class="font-bold" x-text="formData.basicInfo.name"></span> 様
+          </td>
+        </tr>
+        <tr>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">紹介者</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="formData.basicInfo.introducer || ''"></td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">住所</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="formData.basicInfo.address || ''"></td>
+        </tr>
+        <tr>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">LINE</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="formData.basicInfo.lineType || ''"></td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">電話番号</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="formData.basicInfo.phone || ''"></td>
+        </tr>
+        <tr>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">身長</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="formData.basicInfo.height ? `${formData.basicInfo.height} cm` : ''"></td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">足サイズ</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="formData.basicInfo.footSize ? `${formData.basicInfo.footSize} cm` : ''"></td>
+        </tr>
+        <tr>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">衣装</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="formData.basicInfo.outfit || ''"></td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold" x-show="formData.basicInfo.outfit">利用形態</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-show="formData.basicInfo.outfit" x-text="formData.basicInfo.rentalType || ''"></td>
+        </tr>
+        <tr x-show="formData.basicInfo.outfit === '振袖'">
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">ヘアメイク担当</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" colspan="3" x-text="formData.basicInfo.hairMakeStaff || ''"></td>
+        </tr>
+        <tr x-show="formData.basicInfo.outfit">
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">備考</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top whitespace-pre-wrap break-all" colspan="3" x-text="formData.basicInfo.outfitMemo || ''"></td>
+        </tr>
+      </table>
+    </section>
+
+    <!-- 当日スケジュール -->
+    <section class="my-[5mm]" x-show="formData.basicInfo.outfit">
+      <h2 class="text-sm font-semibold tracking-wide text-gray-500 mb-2">当日スケジュール</h2>
+      <table class="w-full border-collapse">
+        <template x-if="formData.basicInfo.outfit === '振袖'">
+          <template x-for="task in formData.toujitsuInfo.schedule" :key="task.id">
+            <tr>
+              <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold w-[17%]" x-text="task.type === 'hair' ? 'ヘアメイク時間' : '着付時間'"></th>
+              <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="task.start && task.end ? `${formatTime(task.start)} 〜 ${formatTime(task.end)}` : ''"></td>
+            </tr>
+          </template>
+        </template>
+        <template x-if="formData.basicInfo.outfit === '袴'">
+          <tr x-data="{ kitsukeTask: formData.toujitsuInfo.schedule.find(t => t.type === 'kitsuke') }">
+            <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold w-[17%]">着付時間</th>
+            <td class="border border-[#ddd] p-[10px] text-left align-top"
+              x-text="kitsukeTask && kitsukeTask.start && kitsukeTask.end ? `${formatTime(kitsukeTask.start)} 〜 ${formatTime(kitsukeTask.end)}` : ''">
             </td>
           </tr>
-          <tr>
-            <th>紹介者</th>
-            <td x-text="formData.basicInfo.introducer || 'ー'"></td>
-          </tr>
-          <tr>
-            <th>住所</th>
-            <td x-text="formData.basicInfo.address || 'ー'"></td>
-          </tr>
-          <tr>
-            <th>LINE</th>
-            <td x-text="formData.basicInfo.lineType || 'ー'"></td>
-          </tr>
-          <tr>
-            <th>電話番号</th>
-            <td x-text="formData.basicInfo.phone || 'ー'"></td>
-          </tr>
-          <tr>
-            <th>身長</th>
-            <td x-text="formData.basicInfo.height ? `${formData.basicInfo.height} cm` : 'ー'"></td>
-          </tr>
-          <tr>
-            <th>足サイズ</th>
-            <td x-text="formData.basicInfo.footSize ? `${formData.basicInfo.footSize} cm` : 'ー'"></td>
-          </tr>
-          <tr>
-            <th>衣装</th>
-            <td x-text="formData.basicInfo.outfit || 'ー'"></td>
-          </tr>
-          <tr x-show="formData.basicInfo.outfit">
-            <th>利用形態</th>
-            <td x-text="formData.basicInfo.rentalType || 'ー'"></td>
-          </tr>
-          <tr x-show="formData.basicInfo.outfit === '振袖'">
-            <th>ヘアメイク担当</th>
-            <td x-text="formData.basicInfo.hairMakeStaff || 'ー'"></td>
-          </tr>
-          <tr x-show="formData.basicInfo.outfit">
-            <th>備考</th>
-            <td class="note" x-text="formData.basicInfo.outfitMemo || 'ー'"></td>
-          </tr>
-        </table>
-      </div>
+        </template>
+        <tr>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold w-[17%]">備考</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top whitespace-pre-wrap break-all" x-text="formData.toujitsuInfo.note || ''"></td>
+        </tr>
+      </table>
+    </section>
 
-      <div class="card">
-        <h2><i class="fa-regular fa-calendar-check"></i> 当日スケジュール</h2>
-        <table x-show="formData.basicInfo.outfit">
-          <template x-if="formData.basicInfo.outfit === '振袖'">
-            <template x-for="task in formData.toujitsuInfo.schedule" :key="task.id">
+    <!-- 打ち合わせ・お預かり -->
+    <section class="my-[5mm]">
+      <h2 class="text-sm font-semibold tracking-wide text-gray-500 mb-2">打ち合わせ・お預かり</h2>
+      <table class="w-full border-collapse">
+        <tbody>
+          <template x-for="meeting in sortedMeetings" :key="meeting.id">
+            <tr>
+              <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="meeting.type"></td>
+              <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="meeting.date ? formatFullDateTime(meeting.date) : ''"></td>
+              <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="meeting.place ? `@${meeting.place}` : ''"></td>
+              <td class="border border-[#ddd] p-[10px] text-left align-top whitespace-pre-wrap break-all" x-text="meeting.note"></td>
+            </tr>
+          </template>
+          <tr x-show="sortedMeetings.length === 0">
+            <td class="border border-[#ddd] p-[10px] text-center" colspan="4">登録された予定はありません。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 前撮り -->
+    <section class="my-[5mm]">
+      <h2 class="text-sm font-semibold tracking-wide text-gray-500 mb-2">前撮り</h2>
+      <div x-show="formData.maedoriInfo.status === 'なし'">
+        <p>なし<span x-show="formData.maedoriInfo.note" x-text="`　備考：${formData.maedoriInfo.note}`"></span></p>
+      </div>
+      <table class="w-full border-collapse" x-show="formData.maedoriInfo.status === 'あり'">
+        <tr>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold w-[17%]">種類</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top w-[35%]" x-text="formData.maedoriInfo.type || ''"></td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold w-[17%]">カメラマン</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top w-[35%]" x-text="formData.maedoriInfo.camera || ''"></td>
+        </tr>
+        <tr>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">撮影日</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="formData.maedoriInfo.date ? formatDateOnly(formData.maedoriInfo.date) : ''"></td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">着付場所</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="formData.maedoriInfo.place || ''"></td>
+        </tr>
+        <tr>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">ヘア時間</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="formData.maedoriInfo.hairStart && formData.maedoriInfo.hairEnd ? `${formatTime(formData.maedoriInfo.hairStart)} 〜 ${formatTime(formData.maedoriInfo.hairEnd)}` : ''"></td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">着付時間</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="formData.maedoriInfo.kitsukeStart && formData.maedoriInfo.kitsukeEnd ? `${formatTime(formData.maedoriInfo.kitsukeStart)} 〜 ${formatTime(formData.maedoriInfo.kitsukeEnd)}` : ''"></td>
+        </tr>
+        <tr>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">撮影時間</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="formData.maedoriInfo.shootStart && formData.maedoriInfo.shootEnd ? `${formData.maedoriInfo.shootStart} 〜 ${formData.maedoriInfo.shootEnd}` : ''"></td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">備考</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top whitespace-pre-wrap break-all" x-text="formData.maedoriInfo.note || ''"></td>
+        </tr>
+      </table>
+    </section>
+
+    <!-- 見積もり -->
+    <section class="my-[5mm]" x-show="!formData.estimateInfo.isMiyuki">
+      <h2 class="text-sm font-semibold tracking-wide text-gray-500 mb-2">見積もり</h2>
+      <table class="w-full border-collapse">
+        <tbody>
+          <tr>
+            <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="formData.estimateInfo.kitsuke.name"></td>
+            <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="getTimingLabel(formData.estimateInfo.kitsuke)"></td>
+            <td class="border border-[#ddd] p-[10px] text-right align-top" x-text="formatYen(formData.estimateInfo.kitsuke.price || 0)"></td>
+          </tr>
+          <tr>
+            <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="formData.estimateInfo.hairMake.type"></td>
+            <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="getTimingLabel(formData.estimateInfo.hairMake)"></td>
+            <td class="border border-[#ddd] p-[10px] text-right align-top" x-text="formatYen(formData.estimateInfo.hairMake.price || 0)"></td>
+          </tr>
+          <template x-if="formData.estimateInfo.options.length > 0">
+            <template x-for="(option, index) in formData.estimateInfo.options" :key="index">
               <tr>
-                <th x-text="task.type === 'hair' ? 'ヘアメイク時間' : '着付時間'"></th>
-                <td x-text="task.start && task.end ? `${formatTime(task.start)} 〜 ${formatTime(task.end)}` : 'ー'"></td>
+                <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="option.name"></td>
+                <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="getTimingLabel(option)"></td>
+                <td class="border border-[#ddd] p-[10px] text-right align-top" x-text="formatYen(option.price)"></td>
               </tr>
             </template>
           </template>
-          <template x-if="formData.basicInfo.outfit === '袴'">
-            <tr x-data="{ kitsukeTask: formData.toujitsuInfo.schedule.find(t => t.type === 'kitsuke') }">
-              <th>着付時間</th>
-              <td
-                x-text="kitsukeTask && kitsukeTask.start && kitsukeTask.end ? `${formatTime(kitsukeTask.start)} 〜 ${formatTime(kitsukeTask.end)}` : 'ー'">
-              </td>
-            </tr>
-          </template>
+        </tbody>
+        <tfoot>
           <tr>
-            <th>備考</th>
-            <td class="note" x-text="formData.toujitsuInfo.note || 'ー'"></td>
+            <th class="border border-[#ddd] bg-[#f2f2f2] border-t-2 border-t-[#ccc] p-[10px] text-left" colspan="2">合計</th>
+            <td class="border border-[#ddd] bg-[#f2f2f2] border-t-2 border-t-[#ccc] p-[10px] text-right font-bold text-[1.2em]" x-text="formatYen(totalAmount)"></td>
           </tr>
-        </table>
-        <p x-show="!formData.basicInfo.outfit">衣装が選択されていません。</p>
-      </div>
+        </tfoot>
+      </table>
+    </section>
 
-      <div class="card">
-        <h2><i class="fa-regular fa-calendar-days"></i> 打ち合わせ・お預かり</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>種別</th>
-              <th>日時</th>
-              <th>場所</th>
-              <th>備考</th>
-            </tr>
-          </thead>
-          <tbody>
-            <template x-for="meeting in sortedMeetings" :key="meeting.id">
-              <tr>
-                <td x-text="meeting.type"></td>
-                <td x-text="formatFullDateTime(meeting.date)"></td>
-                <td x-text="meeting.place"></td>
-                <td class="note" x-text="meeting.note"></td>
-              </tr>
-            </template>
-            <tr x-show="sortedMeetings.length === 0">
-              <td colspan="4" style="text-align: center;">登録された予定はありません。</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <p class="my-[5mm]" x-show="formData.estimateInfo.isMiyuki">※美ゆきさん扱い</p>
+    <p class="my-[5mm]" x-show="!formData.estimateInfo.isMiyuki">領収日：<span x-text="formData.estimateInfo.receiptDate ? formatDateOnly(formData.estimateInfo.receiptDate) : ''"></span></p>
 
-      <div class="card">
-        <h2><i class="fa-solid fa-camera-retro"></i> 前撮り</h2>
-        <div x-show="formData.maedoriInfo.status === 'なし'">
-          <p>なし</p>
-          <table x-show="formData.maedoriInfo.note">
-            <tr>
-              <th>備考</th>
-              <td class="note" x-text="formData.maedoriInfo.note"></td>
-            </tr>
-          </table>
-        </div>
-        <table x-show="formData.maedoriInfo.status === 'あり'">
-          <tr>
-            <th>種類</th>
-            <td x-text="formData.maedoriInfo.type || 'ー'"></td>
-          </tr>
-          <tr>
-            <th>カメラマン</th>
-            <td x-text="formData.maedoriInfo.camera || 'ー'"></td>
-          </tr>
-          <tr>
-            <th>撮影日</th>
-            <td x-text="formatDateOnly(formData.maedoriInfo.date) || 'ー'"></td>
-          </tr>
-          <tr>
-            <th>ヘア時間</th>
-            <td x-text="formData.maedoriInfo.hairStart && formData.maedoriInfo.hairEnd ? `${formatTime(formData.maedoriInfo.hairStart)} 〜 ${formatTime(formData.maedoriInfo.hairEnd)}` : 'ー'"></td>
-          </tr>
-          <tr>
-            <th>着付時間</th>
-            <td x-text="formData.maedoriInfo.kitsukeStart && formData.maedoriInfo.kitsukeEnd ? `${formatTime(formData.maedoriInfo.kitsukeStart)} 〜 ${formatTime(formData.maedoriInfo.kitsukeEnd)}` : 'ー'"></td>
-          </tr>
-          <tr>
-            <th>撮影時間</th>
-            <td x-text="formData.maedoriInfo.shootStart && formData.maedoriInfo.shootEnd ? `${formData.maedoriInfo.shootStart} 〜 ${formData.maedoriInfo.shootEnd}` : 'ー'"></td>
-          </tr>
-          <tr>
-            <th>着付場所</th>
-            <td x-text="formData.maedoriInfo.place || 'ー'"></td>
-          </tr>
-          <tr>
-            <th>備考</th>
-            <td class="note" x-text="formData.maedoriInfo.note || 'ー'"></td>
-          </tr>
-        </table>
-      </div>
-
-      <div class="card" x-show="!formData.estimateInfo.isMiyuki">
-        <h2><i class="fa-solid fa-yen-sign"></i> 見積もり</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>項目</th>
-              <th>利用内容</th>
-              <th class="price-col">金額</th>
-            </tr>
-          </thead>
-          <tbody>
-            <!-- kitsuke -->
-            <tr>
-              <td x-text="formData.estimateInfo.kitsuke.name"></td>
-              <td x-text="getTimingLabel(formData.estimateInfo.kitsuke)"></td>
-              <td class="price-col" x-text="formatYen(formData.estimateInfo.kitsuke.price || 0)"></td>
-            </tr>
-            <!-- hairMake -->
-            <tr>
-              <td x-text="formData.estimateInfo.hairMake.type"></td>
-              <td x-text="getTimingLabel(formData.estimateInfo.hairMake)"></td>
-              <td class="price-col" x-text="formatYen(formData.estimateInfo.hairMake.price || 0)"></td>
-            </tr>
-            <!-- options が存在する場合のみ -->
-            <template x-if="formData.estimateInfo.options.length > 0">
-              <template x-for="(option, index) in formData.estimateInfo.options" :key="index">
-                <tr>
-                  <td x-text="option.name"></td>
-                  <td x-text="getTimingLabel(option)"></td>
-                  <td class="price-col" x-text="formatYen(option.price)"></td>
-                </tr>
-              </template>
-            </template>
-          </tbody>
-          <tfoot>
-            <tr>
-              <th colspan="2">合計</th>
-              <td class="total-amount" x-text="formatYen(totalAmount)"></td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-
-      <div class="card">
-        <h2><i class="fa-solid fa-receipt"></i> 領収情報 <span class="ml-4 text-black" x-show="formData.estimateInfo.isMiyuki">※美ゆきさん扱い</span></h2>
-        <table x-show="!formData.estimateInfo.isMiyuki">
-          <tr>
-            <th>領収日</th>
-            <td x-text="formatDateOnly(formData.estimateInfo.receiptDate)"></td>
-          </tr>
-        </table>
-      </div>
-
-    </div>
   </main>
 </body>
 

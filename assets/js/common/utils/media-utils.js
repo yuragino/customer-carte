@@ -69,6 +69,7 @@ export function removeMediaUtil(mediaType, index, targetObj) {
 export const createMediaModal = () => ({
   selectedMediaUrl: null,
   selectedMediaType: null,
+  dragIndex: null,
 
   openMediaModal(type, url) {
     this.selectedMediaType = type;
@@ -78,5 +79,13 @@ export const createMediaModal = () => ({
   closeMediaModal() {
     this.selectedMediaType = null;
     this.selectedMediaUrl = null;
+  },
+
+  // 画像・動画のドラッグ並び替え
+  reorderImages(array, fromIndex, toIndex) {
+    if (fromIndex === null || fromIndex === toIndex) return;
+    const [moved] = array.splice(fromIndex, 1);
+    array.splice(toIndex, 0, moved);
+    this.dragIndex = null;
   }
 });

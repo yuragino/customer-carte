@@ -5,6 +5,8 @@ import { toggleRadioUtil } from "../common/utils/ui-utils.js";
 import { uploadMediaArrayToCloudinary, prepareMediaPreviewUtil, removeMediaUtil } from "../common/utils/media-utils.js";
 import { logFirestoreAction } from "../common/utils/firestore-utils.js";
 import { setupAuth } from "../common/utils/auth-utils.js";
+import { setupDirtyTracking } from "../common/utils/dirty-tracking-utils.js";
+import { deepMergeDefaults } from "../common/utils/merge-utils.js";
 
 const COLLECTION_NAME = 'machiaruki';
 const GAS_API = "https://script.google.com/macros/s/AKfycbwReYE9KmJ1TfsrvQ7LJQS2aiy5SSZMRKa9YJFwfcvANUesBdoRdOrtMji8gvBzKv7mBw/exec";
@@ -17,6 +19,7 @@ document.addEventListener('alpine:init', () => {
     isSubmitting: false,
     isDirty: false,           // 保存前の未反映の変更があるかどうか
     selectedImageUrl: null,
+    dragIndex: null,
     formData: createInitialFormData(),
     rentalModal: {
       isOpen: false,
@@ -67,27 +70,17 @@ document.addEventListener('alpine:init', () => {
       if (this.docId) await this.load();
       else this.updateCustomerList();
 
-      // formData内のあらゆる変更（配列の追加削除やモーダル内の入力含む）を検知し、未保存状態を表す
-      let isFirstRun = true;
-      Alpine.effect(() => {
-        JSON.stringify(this.formData);
-        if (isFirstRun) { isFirstRun = false; return; }
-        this.isDirty = true;
-      });
-
-      // 未保存のまま画面遷移・タブを閉じようとした時にブラウザ標準の確認ダイアログを出す
-      window.addEventListener('beforeunload', (event) => {
-        if (!this.isDirty) return;
-        event.preventDefault();
-        event.returnValue = '';
-      });
+      setupDirtyTracking(this, () => this.formData);
     },
 
     async load() {
       try {
         const docSnap = await getDoc(this.docRef);
         if (docSnap.exists()) {
-          this.formData = docSnap.data();
+          const data = docSnap.data();
+          const merged = deepMergeDefaults(createInitialFormData(), data);
+          merged.customers = (data.customers || []).map(c => deepMergeDefaults(createInitialCustomerData(c.gender, c.id), c));
+          this.formData = merged;
         } else {
           alert('指定されたデータが見つかりませんでした。');
           this.docId = null;
@@ -100,6 +93,14 @@ document.addEventListener('alpine:init', () => {
 
     openImageModal(url) {
       this.selectedImageUrl = url;
+    },
+
+    // 画像のドラッグ並び替え
+    reorderImages(array, fromIndex, toIndex) {
+      if (fromIndex === null || fromIndex === toIndex) return;
+      const [moved] = array.splice(fromIndex, 1);
+      array.splice(toIndex, 0, moved);
+      this.dragIndex = null;
     },
 
     toggleRadio(event, modelName) {
@@ -186,10 +187,10 @@ document.addEventListener('alpine:init', () => {
       }));
     },
 
-    async submitForm() {
+    async submitForm(skipConfirm = false) {
       try {
         this.isSubmitting = true;
-        if (this.docId && !confirm(`${this.formData.representative.name}さんのデータを更新しますか？`)) return;
+        if (this.docId && !skipConfirm && !confirm(`${this.formData.representative.name}さんのデータを更新しますか？`)) return;
 
         const female = this.formData.femaleCount;
         const male = this.formData.maleCount;
@@ -325,13 +326,13 @@ function createInitialFormData() {
       name: '', kana: '',
       visitDateTime: '', finishTime: '', returnTime: '',
       address: '', phone: '',
-      transportation: '',
-      contactMethod: '',
+      transportation: null,
+      contactMethod: null,
       contactRemark: '',
       notes: '',
       checkpoints: { rentalPage: false, footwearBag: false, price: false, location: false, parking: false },
-      paymentType: 'group', groupPaymentMethod: '',
-      paymentTiming: '',
+      paymentType: 'group', groupPaymentMethod: null,
+      paymentTiming: null,
       isCanceled: false,
     },
     femaleCount: 1, maleCount: 0,

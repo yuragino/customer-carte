@@ -6,6 +6,8 @@ import { uploadMediaArrayToCloudinary, prepareMediaPreviewUtil, removeMediaUtil,
 import { formatFullDateTime, formatYen } from '../common/utils/format-utils.js';
 import { logFirestoreAction } from "../common/utils/firestore-utils.js";
 import { setupAuth } from '../common/utils/auth-utils.js';
+import { setupDirtyTracking } from '../common/utils/dirty-tracking-utils.js';
+import { deepMergeDefaults } from '../common/utils/merge-utils.js';
 const COLLECTION_NAME = 'seijinshiki';
 document.addEventListener('alpine:init', () => {
   Alpine.data('app', () => ({
@@ -45,26 +47,14 @@ document.addEventListener('alpine:init', () => {
       this.initYearSelector();
       this.docId = params.get('docId');
       if (this.docId) await this.load();
-      // formData内のあらゆる変更（配列の追加削除やモーダル内の入力含む）を検知し、未保存状態を表す
-      let isFirstRun = true;
-      Alpine.effect(() => {
-        JSON.stringify(this.formData);
-        if (isFirstRun) { isFirstRun = false; return; }
-        this.isDirty = true;
-      });
-      // 未保存のまま画面遷移・タブを閉じようとした時にブラウザ標準の確認ダイアログを出す
-      window.addEventListener('beforeunload', (event) => {
-        if (!this.isDirty) return;
-        event.preventDefault();
-        event.returnValue = '';
-      });
+      setupDirtyTracking(this, () => this.formData);
     },
 
     async load() {
       try {
         const docSnap = await getDoc(this.docRef);
         if (docSnap.exists()) {
-          this.formData = docSnap.data();
+          this.formData = deepMergeDefaults(createInitialFormData(), docSnap.data());
         } else {
           alert('指定されたデータが見つかりませんでした。');
           this.docId = null;
@@ -98,7 +88,7 @@ document.addEventListener('alpine:init', () => {
       return { newImageUrls, newVideoUrls };
     },
 
-    async submitForm() {
+    async submitForm(skipConfirm = false) {
       const hair = this.formData.toujitsuInfo.schedule.find(t => t.type === "hair");
       const kitsuke = this.formData.toujitsuInfo.schedule.find(t => t.type === "kitsuke");
       if (hair?.start && hair?.end && kitsuke?.start && kitsuke?.end) {
@@ -120,7 +110,7 @@ document.addEventListener('alpine:init', () => {
       }
       try {
         this.isSubmitting = true;
-        if (this.docId && !confirm(`${this.formData.basicInfo.name}さんのデータを更新しますか？`)) return;
+        if (this.docId && !skipConfirm && !confirm(`${this.formData.basicInfo.name}さんのデータを更新しますか？`)) return;
         const { newImageUrls, newVideoUrls } = await this.uploadAllMedia();
         const { newImageFiles, newVideoFiles, newImagePreviews, newVideoPreviews, ...mediaToSave } = this.formData.media;
         const formDataToSave = {
@@ -219,8 +209,8 @@ function createInitialFormData() {
     basicInfo: {
       reservationDate: '',
       name: '', kana: '', introducer: '', phone: '', address: '',
-      lineType: '', height: null, footSize: null, outfit: '振袖',
-      rentalType: '', outfitMemo: '', hairMakeStaff: '',
+      lineType: null, height: null, footSize: null, outfit: '振袖',
+      rentalType: null, outfitMemo: '', hairMakeStaff: '',
     },
     toujitsuInfo: {
       schedule: [
@@ -249,7 +239,7 @@ function createInitialFormData() {
       newVideoFiles: [],
       newImagePreviews: [],
       newVideoPreviews: [],
-      youtubeLinks: [],
+      youtubeLink: '',
     },
     isCanceled: false,
   };

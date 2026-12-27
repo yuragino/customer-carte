@@ -8,6 +8,8 @@ import { loadPriceConfig, DEFAULT_PRICES } from "../common/utils/price-config-ut
 import { uploadMediaArrayToCloudinary, prepareMediaPreviewUtil, removeMediaUtil } from "../common/utils/media-utils.js";
 import { logFirestoreAction } from "../common/utils/firestore-utils.js";
 import { setupAuth } from "../common/utils/auth-utils.js";
+import { setupDirtyTracking } from "../common/utils/dirty-tracking-utils.js";
+import { deepMergeDefaults } from "../common/utils/merge-utils.js";
 const COLLECTION_NAME = 'fireworks';
 const CONFIG_COLLECTION_NAME = 'fireworks_config';
 document.addEventListener('alpine:init', () => {
@@ -19,6 +21,7 @@ document.addEventListener('alpine:init', () => {
     isSubmitting: false,
     isDirty: false,           // 保存前の未反映の変更があるかどうか
     selectedImageUrl: null,
+    dragIndex: null,
     formData: createInitialFormData(),
     prices: { ...DEFAULT_PRICES },
     rentalModal: {
@@ -102,31 +105,25 @@ document.addEventListener('alpine:init', () => {
       const params = new URLSearchParams(window.location.search);
       this.initYearSelector();
       this.docId = params.get('docId');
-      if (this.docId) await this.load();
-      else this.updateCustomerList();
+      if (this.docId) {
+        await this.load();
+        if (this.formData.representative.repeaterYears.length === 0) {
+          await this.checkRepeaterStatus(true);
+        }
+      } else this.updateCustomerList();
       this.prices = await loadPriceConfig(CONFIG_COLLECTION_NAME, this.docId ? this.formData.eventYear : this.selectedYear);
 
-      // formData内のあらゆる変更（配列の追加削除やモーダル内の入力含む）を検知し、未保存状態を表す
-      let isFirstRun = true;
-      Alpine.effect(() => {
-        JSON.stringify(this.formData);
-        if (isFirstRun) { isFirstRun = false; return; }
-        this.isDirty = true;
-      });
-
-      // 未保存のまま画面遷移・タブを閉じようとした時にブラウザ標準の確認ダイアログを出す
-      window.addEventListener('beforeunload', (event) => {
-        if (!this.isDirty) return;
-        event.preventDefault();
-        event.returnValue = '';
-      });
+      setupDirtyTracking(this, () => this.formData);
     },
 
     async load() {
       try {
         const docSnap = await getDoc(this.docRef);
         if (docSnap.exists()) {
-          this.formData = docSnap.data();
+          const data = docSnap.data();
+          const merged = deepMergeDefaults(createInitialFormData(), data);
+          merged.customers = (data.customers || []).map(c => deepMergeDefaults(createInitialCustomerData(c.gender, c.id), c));
+          this.formData = merged;
         } else {
           alert('データが見つかりませんでした。');
           this.docId = null;
@@ -138,6 +135,14 @@ document.addEventListener('alpine:init', () => {
 
     openImageModal(url) {
       this.selectedImageUrl = url;
+    },
+
+    // 画像のドラッグ並び替え
+    reorderImages(array, fromIndex, toIndex) {
+      if (fromIndex === null || fromIndex === toIndex) return;
+      const [moved] = array.splice(fromIndex, 1);
+      array.splice(toIndex, 0, moved);
+      this.dragIndex = null;
     },
 
     toggleRadio(event, modelName) {
@@ -243,11 +248,11 @@ document.addEventListener('alpine:init', () => {
       });
     },
 
-    async submitForm() {
+    async submitForm(skipConfirm = false) {
       try {
         this.isSubmitting = true;
         this.syncSplitNames();
-        if (this.docId && !confirm(`${this.formData.representative.name}さんのデータを更新しますか？`)) return;
+        if (this.docId && !skipConfirm && !confirm(`${this.formData.representative.name}さんのデータを更新しますか？`)) return;
         const customersToSave = await this.uploadCustomerImages();
         const formDataToSave = { ...this.formData, customers: customersToSave, eventYear: this.selectedYear, updatedAt: serverTimestamp() };
         const collectionRef = collection(db, COLLECTION_NAME);
@@ -293,9 +298,12 @@ document.addEventListener('alpine:init', () => {
       return calculateCustomerPayment(this, customer, 'onSiteAdjusted', true);
     },
 
-    async checkRepeaterStatus() {
+    async checkRepeaterStatus(silent = false) {
       const phone = this.formData.representative.phone;
-      if (phone === '') return alert('リピーターチェックを行うには電話番号を入力してください。');
+      if (phone === '') {
+        if (!silent) alert('リピーターチェックを行うには電話番号を入力してください。');
+        return;
+      }
       try {
         const repeaterQuery = query(collection(db, COLLECTION_NAME), where('representative.phone', '==', phone));
         const snapshot = await getDocs(repeaterQuery);
@@ -320,10 +328,10 @@ function createInitialFormData() {
       lastName: '', firstName: '', lastNameKana: '', firstNameKana: '',
       visitTime: '', finishTime: '', returnTime: '',
       address: '', phone: '',
-      transportation: '', transportationDetail: null, lineType: '',
+      transportation: null, transportationDetail: null, lineType: null,
       repeaterYears: [], repeaterNote: '', notes: '',
       checkpoints: { rentalPage: false, footwearBag: false, price: false, location: false, parking: false },
-      paymentType: 'group', groupPaymentMethod: '', groupPaymentNote: '',
+      paymentType: 'group', groupPaymentMethod: null, groupPaymentNote: '',
       isCanceled: false, isPaid: false,
     },
     femaleCount: 1, maleCount: 1,
@@ -341,7 +349,7 @@ function createInitialCustomerData(gender, id) {
     imageUrls: [],          // ← DBに保存済みのURL群
     newImageFiles: [],      // ← Fileオブジェクト群
     newImagePreviews: [],   // ← プレビュー表示用 blob:URL 群
-    paymentMethod: '', paymentNote: '',
+    paymentMethod: null, paymentNote: '',
     discountAmount: 0,
     discountMemo: '',
     onSitePaymentAdjusted: 0,

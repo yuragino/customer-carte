@@ -14,7 +14,6 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://unpkg.com/sanitize.css">
   <link rel="stylesheet" href="../assets/css/common/layout.css">
-  <link rel="stylesheet" href="../assets/css/general/form.css">
 </head>
 
 <body x-data="app" x-init="init">
@@ -29,183 +28,203 @@
     </div>
   </header>
 
-  <main>
-    <div class="flex justify-between items-center mb-2">
-      <h1 class="font-bold text-2xl">予約登録フォーム</h1>
+  <main class="max-w-3xl mx-auto my-0 px-4 py-6 pb-20">
+    <div class="flex justify-between items-center mb-4">
+      <button type="button" class="inline-flex items-center gap-1.5 px-5 py-2 rounded border border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition" @click="deleteForm" x-show="reservationId">
+        <i class="fa-regular fa-trash-can"></i> 削除
+      </button>
       <a
         :href="`./customer-form.html?customerId=${form.customerId}`" target="_blank"
         class="text-green-500 border border-green-500 p-2 rounded-md hover:bg-green-50">
-        <i class="fa-solid fa-link"></i> 顧客情報ページ
+        <i class="fa-solid fa-up-right-from-square"></i> 顧客情報
       </a>
-      <button type="button" class="delete-btn" @click="deleteForm" x-show="reservationId">
-        <i class="fa-regular fa-trash-can"></i> 削除
-      </button>
     </div>
-    <form @submit.prevent="submitForm" @keydown.enter="$event.target.tagName !== 'TEXTAREA' && $event.preventDefault()" class="bg-white p-4 rounded-lg shadow-md flex flex-col gap-3">
-      <div>
-        <div class="form-label">顧客名</div>
-        <input type="text" x-model="form.name" @blur="findCustomerByName">
-      </div>
-      <div>
-        <div class="form-label">受付</div>
-        <div>
-          <div class="flex gap-5">
-            <label class="option-btn">
-              <input type="radio" name="contactMethod" value="教室LINE" @click="toggleRadio($event, 'contactMethod')"
-                :checked="form.contactMethod === '教室LINE'"> 教室LINE
-            </label>
-            <label class="option-btn">
-              <input type="radio" name="contactMethod" value="椿LINE" @click="toggleRadio($event, 'contactMethod')"
-                :checked="form.contactMethod === '椿LINE'"> 椿LINE
-            </label>
-            <label class="option-btn">
-              <input type="radio" name="contactMethod" value="お客様LINE" @click="toggleRadio($event, 'contactMethod')"
-                :checked="form.contactMethod === 'お客様LINE'"> お客様LINE
-            </label>
-            <label class="option-btn">
-              <input type="radio" name="contactMethod" value="個人LINE" @click="toggleRadio($event, 'contactMethod')"
-                :checked="form.contactMethod === '個人LINE'"> 個人LINE
-            </label>
-            <label class="option-btn">
-              <input type="radio" name="contactMethod" value="くらしのマーケット" @click="toggleRadio($event, 'contactMethod')"
-                :checked="form.contactMethod === 'くらしのマーケット'"> くらしのマーケット
-            </label>
-            <label class="option-btn">
-              <input type="radio" name="contactMethod" value="その他" @click="toggleRadio($event, 'contactMethod')"
-                :checked="form.contactMethod === 'その他'"> その他
-            </label>
-          </div>
-          <input type="text" x-model="form.contactRemark" x-show="form.contactMethod === 'その他'" placeholder="〇〇様の紹介" class="mt-2">
-        </div>
-      </div>
-      <div>
-        <div class="form-label">電話番号</div>
-        <input type="tel" x-model="form.phone">
-      </div>
-      <div>
-        <div class="flex gap-5">
-          <div class="form-label">着付日</div>
-          <label class="flex gap-1 text-pink-600"><input type="checkbox" x-model="form.isProvisional" class="accent-pink-600">仮の時間ならここにチェック</label>
-        </div>
-        <div class="flex items-center gap-3">
-          <input type="date" x-model="form.date" required class="border rounded p-2">
-          <input type="time" x-model="form.startTime" required class="border rounded p-2 w-28">
-          <span>～</span>
-          <input type="time" x-model="form.endTime" required class="border rounded p-2 w-28">
-        </div>
-      </div>
-      <div>
-        <div class="flex items-center gap-3">
-          <div class="form-label">着付場所</div>
-          <!-- タブ風 -->
-          <div class="flex items-center">
-            <label class="option-btn option-btn--tab">
-              <input type="radio" name="locationLabel" value="自宅" x-model="form.locationLabel"> 自宅
-            </label>
-            <label class="option-btn option-btn--tab">
-              <input type="radio" name="locationLabel" value="その他" x-model="form.locationLabel"> その他
-            </label>
-          </div>
-          <a href="https://www.google.com/maps" target="_blank" class="text-green-600 hover:opacity-70">
-            GoogleMap <i class="fa-solid fa-up-right-from-square"></i>
-          </a>
-        </div>
-        <!-- 自宅 -->
-        <div x-show="form.locationLabel === '自宅'" class="flex flex-col gap-2 border border-blue-500 rounded-md p-3 bg-blue-50">
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-house text-blue-500"></i>
-            <input type="text" x-model="form.address" class="border rounded p-2 flex-1" disabled>
-          </div>
-          <div class="grid grid-cols-12 gap-2">
-            <div class="flex items-center gap-2 col-span-11">
-              <i class="fa-solid fa-map-location-dot text-green-500"></i>
-              <input type="text" x-model="form.mapLinkHome" placeholder="自宅のGoogleMapリンク" class="border rounded p-2 flex-1" disabled>
-            </div>
-            <a :href="form.mapLinkHome" target="_blank" class="flex justify-center items-center text-white bg-green-600 p-1 text-sm rounded-md hover:bg-green-700 col-span-1" :class="form.mapLinkHome === '' ? 'pointer-events-none opacity-50' : ''">
-              <i class="fa-solid fa-up-right-from-square"></i>
-            </a>
-          </div>
-        </div>
-        <!-- その他 -->
-        <div x-show="form.locationLabel === 'その他'" class="flex flex-col gap-2 border border-blue-500 rounded-md p-3 bg-blue-50">
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-location-dot text-blue-500 w-[18px] text-center"></i>
-            <input type="text" x-model="form.location" placeholder="着付け先の住所を入力" class="border rounded p-2 flex-1">
-          </div>
-          <div class="grid grid-cols-12 gap-2">
-            <div class="flex items-center gap-2 col-span-11">
-              <i class="fa-solid fa-map-location-dot text-green-500"></i>
-              <input type="text" x-model="form.mapLinkOther" placeholder="着付け先のGoogleMapリンク" class="border rounded p-2 flex-1">
-            </div>
-            <a :href="form.mapLinkOther" target="_blank" class="flex justify-center items-center text-white bg-green-600 p-1 text-sm rounded-md hover:bg-green-700 col-span-1" :class="form.mapLinkOther === '' ? 'pointer-events-none opacity-50' : ''">
-              <i class="fa-solid fa-up-right-from-square"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-      <div x-show="form.familyMembers.length>0">
-        <div class="form-label">着付対象</div>
-        <div class="flex gap-2">
-          <template x-for="familyMember in form.familyMembers">
-            <label class="option-btn">
-              <input type="checkbox" x-model="form.fittingTargets" :value="familyMember.name">
-              <span x-text="`${familyMember.name}様（${familyMember.relation}）`"></span>
-            </label>
-          </template>
-        </div>
-      </div>
-      <div>
-        <div class="flex gap-3 items-center">
-          <div class="form-label">着物お預かり(打ち合わせ)</div>
-          <label class="flex items-center gap-1 text-pink-600">
-            <input type="checkbox" x-model="form.hasPickup" class="accent-pink-500">
-            お預かりがある場合はここにチェック
-          </label>
-        </div>
-        <template x-if="form.hasPickup">
-          <div class="flex items-center gap-3">
-            <input type="date" required x-model="form.pickupDate" class="border rounded p-2">
-            <input type="time" required x-model="form.pickupStartTime" class="border rounded p-2 w-28">
-            <span>～</span>
-            <input type="time" required x-model="form.pickupEndTime" class="border rounded p-2 w-28">
-          </div>
-        </template>
-      </div>
-      <div>
-        <div class="form-label">備考</div>
-        <textarea x-model="form.notes"></textarea>
-      </div>
-      <div>
-        <div class="form-label">画像</div>
-        <label class="inline-flex items-center gap-2 px-4 py-2 bg-pink-500 text-white rounded-md cursor-pointer hover:bg-pink-600 transition">
-          <input type="file" multiple accept="image/*" @change="prepareMediaPreview($event, 'image')" class="hidden">
-          <i class="fa-solid fa-camera"></i> 写真を追加
-        </label>
-        <div class="flex flex-wrap gap-3 p-1">
-          <template x-for="(url, index) in form.imageUrls" :key="url">
-            <div class="relative border border-slate-300">
-              <img :src="url" @click="openMediaModal('image',url)">
-              <button type="button" class="btn-del absolute bottom-3 right-4" @click="removeMedia('saved-image', index)">
-                <i class="fa-solid fa-trash fa-2x"></i>
-              </button>
-            </div>
-          </template>
-          <template x-for="(src, index) in newImagePreviews" :key="src">
-            <div class="relative">
-              <img :src="src" class="" @click="openMediaModal('image',src)">
-              <button type="button" class="btn-del absolute bottom-3 right-4" @click="removeMedia('new-image', index)">
-                <i class="fa-solid fa-trash fa-2x"></i>
-              </button>
-            </div>
-          </template>
-        </div>
-      </div>
-      <div class="flex justify-center">
+    <form @submit.prevent="submitForm" @keydown.enter="$event.target.tagName !== 'TEXTAREA' && $event.preventDefault()">
+      <section class="bg-white rounded-lg shadow-sm px-8 py-4 mb-5">
+        <h2 class="text-xl font-bold text-slate-800 border-b border-gray-200 pb-2 mb-3 flex items-center gap-2">予約情報</h2>
+        <table class="w-full border-collapse">
+          <tr class="border-b border-gray-100">
+            <th class="text-left font-semibold bg-gray-50 w-1/4 p-3 align-middle">顧客名</th>
+            <td class="p-3 align-middle">
+              <input type="text" x-model="form.name" @blur="findCustomerByName"
+                class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-full">
+            </td>
+          </tr>
+          <tr class="border-b border-gray-100">
+            <th class="text-left font-semibold bg-gray-50 p-3 align-middle">受付</th>
+            <td class="p-3 align-middle">
+              <div class="flex gap-2 flex-wrap">
+                <label class="inline-flex items-center gap-1 px-3 py-1 rounded-full border text-sm cursor-pointer transition"
+                  :class="form.contactMethod === '教室LINE' ? 'bg-blue-700 border-blue-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-600'">
+                  <input type="radio" name="contactMethod" value="教室LINE" class="hidden" @click="toggleRadio($event, 'contactMethod')"
+                    :checked="form.contactMethod === '教室LINE'"> 教室LINE
+                </label>
+                <label class="inline-flex items-center gap-1 px-3 py-1 rounded-full border text-sm cursor-pointer transition"
+                  :class="form.contactMethod === '椿LINE' ? 'bg-blue-700 border-blue-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-600'">
+                  <input type="radio" name="contactMethod" value="椿LINE" class="hidden" @click="toggleRadio($event, 'contactMethod')"
+                    :checked="form.contactMethod === '椿LINE'"> 椿LINE
+                </label>
+                <label class="inline-flex items-center gap-1 px-3 py-1 rounded-full border text-sm cursor-pointer transition"
+                  :class="form.contactMethod === 'お客様LINE' ? 'bg-blue-700 border-blue-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-600'">
+                  <input type="radio" name="contactMethod" value="お客様LINE" class="hidden" @click="toggleRadio($event, 'contactMethod')"
+                    :checked="form.contactMethod === 'お客様LINE'"> お客様LINE
+                </label>
+                <label class="inline-flex items-center gap-1 px-3 py-1 rounded-full border text-sm cursor-pointer transition"
+                  :class="form.contactMethod === '個人LINE' ? 'bg-blue-700 border-blue-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-600'">
+                  <input type="radio" name="contactMethod" value="個人LINE" class="hidden" @click="toggleRadio($event, 'contactMethod')"
+                    :checked="form.contactMethod === '個人LINE'"> 個人LINE
+                </label>
+                <label class="inline-flex items-center gap-1 px-3 py-1 rounded-full border text-sm cursor-pointer transition"
+                  :class="form.contactMethod === 'くらしのマーケット' ? 'bg-blue-700 border-blue-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-600'">
+                  <input type="radio" name="contactMethod" value="くらしのマーケット" class="hidden" @click="toggleRadio($event, 'contactMethod')"
+                    :checked="form.contactMethod === 'くらしのマーケット'"> くらしのマーケット
+                </label>
+                <label class="inline-flex items-center gap-1 px-3 py-1 rounded-full border text-sm cursor-pointer transition"
+                  :class="form.contactMethod === 'その他' ? 'bg-blue-700 border-blue-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-600'">
+                  <input type="radio" name="contactMethod" value="その他" class="hidden" @click="toggleRadio($event, 'contactMethod')"
+                    :checked="form.contactMethod === 'その他'"> その他
+                </label>
+              </div>
+              <input type="text" x-model="form.contactRemark" x-show="form.contactMethod === 'その他'" placeholder="〇〇様の紹介"
+                class="mt-2 border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-full">
+            </td>
+          </tr>
+          <tr class="border-b border-gray-100">
+            <th class="text-left font-semibold bg-gray-50 p-3 align-middle">電話番号</th>
+            <td class="p-3 align-middle">
+              <input type="tel" x-model="form.phone" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-64">
+            </td>
+          </tr>
+          <tr class="border-b border-gray-100">
+            <th class="text-left font-semibold bg-gray-50 p-3 align-middle">着付日</th>
+            <td class="p-3 align-middle">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-pink-600 mb-2"><input type="checkbox" x-model="form.isProvisional" class="accent-pink-600">仮の時間ならここにチェック</label>
+              <div class="flex items-center gap-3">
+                <input type="date" x-model="form.date" required class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300">
+                <input type="time" x-model="form.startTime" required class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-28">
+                <span>～</span>
+                <input type="time" x-model="form.endTime" required class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-28">
+              </div>
+            </td>
+          </tr>
+          <tr class="border-b border-gray-100">
+            <th class="text-left font-semibold bg-gray-50 p-3 align-middle">着付場所</th>
+            <td class="p-3 align-middle">
+              <div class="flex items-center gap-3 mb-2">
+                <div class="flex items-center gap-2">
+                  <label class="inline-flex items-center gap-1 px-3 py-1 rounded-full border text-sm cursor-pointer transition"
+                    :class="form.locationLabel === '自宅' ? 'bg-blue-700 border-blue-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-600'">
+                    <input type="radio" name="locationLabel" value="自宅" x-model="form.locationLabel" class="hidden"> 自宅
+                  </label>
+                  <label class="inline-flex items-center gap-1 px-3 py-1 rounded-full border text-sm cursor-pointer transition"
+                    :class="form.locationLabel === 'その他' ? 'bg-blue-700 border-blue-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-600'">
+                    <input type="radio" name="locationLabel" value="その他" x-model="form.locationLabel" class="hidden"> その他
+                  </label>
+                </div>
+                <a href="https://www.google.com/maps" target="_blank" class="text-blue-600 hover:opacity-70 text-sm">
+                  GoogleMap <i class="fa-solid fa-up-right-from-square"></i>
+                </a>
+              </div>
+              <!-- 自宅 -->
+              <div x-show="form.locationLabel === '自宅'" class="flex flex-col gap-2 border border-blue-500 rounded-md p-3 bg-blue-50">
+                <div class="flex items-center gap-2">
+                  <i class="fa-solid fa-house text-blue-500"></i>
+                  <input type="text" x-model="form.address" class="border border-gray-300 rounded px-2 py-1.5 flex-1" disabled>
+                </div>
+                <div class="grid grid-cols-12 gap-2">
+                  <div class="flex items-center gap-2 col-span-11">
+                    <i class="fa-solid fa-map-location-dot text-green-500"></i>
+                    <input type="text" x-model="form.mapLinkHome" placeholder="自宅のGoogleMapリンク" class="border border-gray-300 rounded px-2 py-1.5 flex-1" disabled>
+                  </div>
+                  <a :href="form.mapLinkHome" target="_blank" class="flex justify-center items-center text-white bg-green-600 p-1 text-sm rounded-md hover:bg-green-700 col-span-1" :class="form.mapLinkHome === '' ? 'pointer-events-none opacity-50' : ''">
+                    <i class="fa-solid fa-up-right-from-square"></i>
+                  </a>
+                </div>
+              </div>
+              <!-- その他 -->
+              <div x-show="form.locationLabel === 'その他'" class="flex flex-col gap-2 border border-blue-500 rounded-md p-3 bg-blue-50">
+                <div class="flex items-center gap-2">
+                  <i class="fa-solid fa-location-dot text-blue-500 w-[18px] text-center"></i>
+                  <input type="text" x-model="form.location" placeholder="着付け先の住所を入力" class="border border-gray-300 rounded px-2 py-1.5 flex-1">
+                </div>
+                <div class="grid grid-cols-12 gap-2">
+                  <div class="flex items-center gap-2 col-span-11">
+                    <i class="fa-solid fa-map-location-dot text-green-500"></i>
+                    <input type="text" x-model="form.mapLinkOther" placeholder="着付け先のGoogleMapリンク" class="border border-gray-300 rounded px-2 py-1.5 flex-1">
+                  </div>
+                  <a :href="form.mapLinkOther" target="_blank" class="flex justify-center items-center text-white bg-green-600 p-1 text-sm rounded-md hover:bg-green-700 col-span-1" :class="form.mapLinkOther === '' ? 'pointer-events-none opacity-50' : ''">
+                    <i class="fa-solid fa-up-right-from-square"></i>
+                  </a>
+                </div>
+              </div>
+            </td>
+          </tr>
+          <tr class="border-b border-gray-100" x-show="form.familyMembers.filter(f => f.name).length>0">
+            <th class="text-left font-semibold bg-gray-50 p-3 align-middle">着付対象</th>
+            <td class="p-3 align-middle">
+              <div class="flex gap-2 flex-wrap">
+                <template x-for="familyMember in form.familyMembers.filter(f => f.name)">
+                  <label class="inline-flex items-center gap-1 px-3 py-1 rounded-full border text-sm cursor-pointer transition"
+                    :class="form.fittingTargets.includes(familyMember.name) ? 'bg-blue-700 border-blue-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-600'">
+                    <input type="checkbox" :checked="form.fittingTargets.includes(familyMember.name)" @change="toggleFittingTarget(familyMember.name)" class="hidden">
+                    <span x-text="`${familyMember.name}様（${familyMember.relation}）`"></span>
+                  </label>
+                </template>
+              </div>
+            </td>
+          </tr>
+          <tr class="border-b border-gray-100">
+            <th class="text-left font-semibold bg-gray-50 p-3 align-middle">着物お預かり(打ち合わせ)</th>
+            <td class="p-3 align-middle">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-pink-600 mb-2"><input type="checkbox" x-model="form.hasPickup" class="accent-pink-500">お預かりがある場合はここにチェック</label>
+              <template x-if="form.hasPickup">
+                <div class="flex items-center gap-3">
+                  <input type="date" required x-model="form.pickupDate" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300">
+                  <input type="time" required x-model="form.pickupStartTime" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-28">
+                  <span>～</span>
+                  <input type="time" required x-model="form.pickupEndTime" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-28">
+                </div>
+              </template>
+            </td>
+          </tr>
+          <tr class="border-b border-gray-100">
+            <th class="text-left font-semibold bg-gray-50 p-3 align-middle">備考</th>
+            <td class="p-3 align-middle">
+              <textarea x-model="form.notes" class="border border-gray-300 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-300 w-full h-24"></textarea>
+            </td>
+          </tr>
+          <tr>
+            <th class="text-left font-semibold bg-gray-50 p-3 align-middle">画像</th>
+            <td class="p-3 align-middle">
+              <input type="file" multiple accept="image/*" @change="prepareMediaPreview($event, 'image')">
+              <div class="flex flex-wrap gap-3 p-1 mt-2">
+                <template x-for="(url, index) in form.imageUrls" :key="url">
+                  <div class="relative border border-slate-300 cursor-move" draggable="true" @dragstart="dragIndex = index" @dragover.prevent @drop="reorderImages(form.imageUrls, dragIndex, index)">
+                    <img :src="url" @click="openMediaModal('image',url)">
+                    <button type="button" class="btn-del absolute bottom-3 right-4" @click="removeMedia('saved-image', index)">
+                      <i class="fa-solid fa-trash fa-2x"></i>
+                    </button>
+                  </div>
+                </template>
+                <template x-for="(src, index) in newImagePreviews" :key="src">
+                  <div class="relative cursor-move" draggable="true" @dragstart="dragIndex = index" @dragover.prevent @drop="reorderImages(newImagePreviews, dragIndex, index)">
+                    <img :src="src" class="" @click="openMediaModal('image',src)">
+                    <button type="button" class="btn-del absolute bottom-3 right-4" @click="removeMedia('new-image', index)">
+                      <i class="fa-solid fa-trash fa-2x"></i>
+                    </button>
+                  </div>
+                </template>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </section>
+
+      <div class="fixed bottom-0 inset-x-0 z-40 bg-white/85 backdrop-blur-sm border-t border-gray-200 px-4 py-3 flex items-center justify-center gap-4">
         <button
           type="submit"
-          class="px-4 py-3 w-1/5 rounded-md text-lg text-white font-medium transition
-           focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-300"
-          :class="isDirty ? 'bg-orange-600 hover:bg-orange-700 animate-pulse' : 'bg-blue-600 hover:bg-blue-700'"
+          class="text-white font-medium px-8 py-2.5 rounded transition disabled:opacity-50"
+          :class="isDirty ? 'bg-orange-600 hover:bg-orange-700 animate-pulse' : 'bg-gray-800 hover:bg-gray-900'"
           :disabled="isSaving">
           <span x-show="!isSaving" x-text="reservationId ? '更新' : '登録'"></span>
           <span x-show="isSaving">保存中...</span>

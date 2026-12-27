@@ -21,6 +21,7 @@ document.addEventListener('alpine:init', () => {
     ...STATUS_MAP,
 
     openSettings: false,
+    settingsBaseline: null,
     settings: {
       staff: '',
       boothFemale: '',
@@ -39,10 +40,14 @@ document.addEventListener('alpine:init', () => {
       try {
         this.customers = (await getDocsByYear(COLLECTION_NAME, this.selectedYear))
           .sort((a, b) => {
-            // キャンセルの有無 → 時間の順
+            // キャンセルの有無 → 時間の順 → 同時刻ならヘア→着付の人を後ろに
             const cancelOrder = Number(a.isCanceled) - Number(b.isCanceled);
             if (cancelOrder !== 0) return cancelOrder;
-            return a.toujitsuInfo?.schedule[0]?.start.localeCompare(b.toujitsuInfo?.schedule[0]?.start);
+            const timeOrder = a.toujitsuInfo?.schedule[0]?.start.localeCompare(b.toujitsuInfo?.schedule[0]?.start);
+            if (timeOrder !== 0) return timeOrder;
+            const aIsHairFirst = Number(a.toujitsuInfo?.schedule[0]?.type === 'hair');
+            const bIsHairFirst = Number(b.toujitsuInfo?.schedule[0]?.type === 'hair');
+            return aIsHairFirst - bIsHairFirst;
           });
       } catch (error) {
         handleError('データの取得', error);
@@ -86,6 +91,18 @@ document.addEventListener('alpine:init', () => {
       this.staffOptions = staffOptions;
       this.boothOptions = boothOptions;
       this.openSettings = false;
+    },
+
+    openSettingsModal() {
+      this.settingsBaseline = JSON.stringify(this.settings);
+      this.openSettings = true;
+    },
+
+    closeSettings() {
+      const current = JSON.stringify(this.settings);
+      if (current === this.settingsBaseline || confirm('保存されていない変更があります。閉じてもよろしいですか？')) {
+        this.openSettings = false;
+      }
     },
 
     async updateCustomerField(customerId, field, value) {

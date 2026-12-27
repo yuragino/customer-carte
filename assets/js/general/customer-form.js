@@ -2,6 +2,7 @@ import { db } from "../common/firebase-config.js";
 import { collection, addDoc, updateDoc, doc, getDoc, serverTimestamp, deleteDoc } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
 import { toggleRadioUtil, handleError } from "../common/utils/ui-utils.js";
 import { setupAuth } from "../common/utils/auth-utils.js";
+import { setupDirtyTracking } from "../common/utils/dirty-tracking-utils.js";
 import { createMediaModal, uploadMediaArrayToCloudinary, prepareMediaPreviewUtil, removeMediaUtil } from "../common/utils/media-utils.js";
 const COLLECTION_NAME = "generalCustomers";
 document.addEventListener("alpine:init", () => {
@@ -11,6 +12,8 @@ document.addEventListener("alpine:init", () => {
     form: {
       name: "",
       kana: "",
+      contactMethod: null,
+      contactRemark: "",
       phone: "",
       address: "",
       mapLink: "",
@@ -19,7 +22,6 @@ document.addEventListener("alpine:init", () => {
       imageUrls: []
     },
     isSaving: false,
-    isLoading: false,
     isDirty: false, // 保存前の未反映の変更があるかどうか
 
     newImageFiles: [],
@@ -34,25 +36,10 @@ document.addEventListener("alpine:init", () => {
       const params = new URLSearchParams(window.location.search);
       this.customerId = params.get("customerId");
       if (this.customerId) {
-        this.isLoading = true;
         await this.loadCustomer();
-        this.isLoading = false;
       }
 
-      // form内のあらゆる変更（配列の追加削除やモーダル内の入力含む）を検知し、未保存状態を表す
-      let isFirstRun = true;
-      Alpine.effect(() => {
-        JSON.stringify(this.form);
-        if (isFirstRun) { isFirstRun = false; return; }
-        this.isDirty = true;
-      });
-
-      // 未保存のまま画面遷移・タブを閉じようとした時にブラウザ標準の確認ダイアログを出す
-      window.addEventListener('beforeunload', (event) => {
-        if (!this.isDirty) return;
-        event.preventDefault();
-        event.returnValue = '';
-      });
+      setupDirtyTracking(this, () => this.form);
     },
 
     async loadCustomer() {

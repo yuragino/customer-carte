@@ -2,6 +2,7 @@ import { db } from "../common/firebase-config.js";
 import { collection, addDoc, updateDoc, doc, getDoc, serverTimestamp, deleteDoc } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
 import { toggleRadioUtil, handleError } from "../common/utils/ui-utils.js";
 import { setupAuth } from "../common/utils/auth-utils.js";
+import { setupDirtyTracking } from "../common/utils/dirty-tracking-utils.js";
 import { createMediaModal, removeMediaUtil, uploadMediaArrayToCloudinary, prepareMediaPreviewUtil } from "../common/utils/media-utils.js";
 
 const RESERVE_COLLECTION = "generalReservations";
@@ -17,7 +18,7 @@ document.addEventListener('alpine:init', () => {
       customerId: null,
       name: '',
       phone: '',
-      contactMethod: '',
+      contactMethod: null,
       contactRemark: '',
       // 予約情報
       isProvisional: false,
@@ -64,20 +65,7 @@ document.addEventListener('alpine:init', () => {
         await this.loadCustomerData(customerId);
       }
 
-      // form内のあらゆる変更（配列の追加削除やモーダル内の入力含む）を検知し、未保存状態を表す
-      let isFirstRun = true;
-      Alpine.effect(() => {
-        JSON.stringify(this.form);
-        if (isFirstRun) { isFirstRun = false; return; }
-        this.isDirty = true;
-      });
-
-      // 未保存のまま画面遷移・タブを閉じようとした時にブラウザ標準の確認ダイアログを出す
-      window.addEventListener('beforeunload', (event) => {
-        if (!this.isDirty) return;
-        event.preventDefault();
-        event.returnValue = '';
-      });
+      setupDirtyTracking(this, () => this.form);
     },
 
     // 顧客データをロードしてフォームに反映
@@ -179,6 +167,18 @@ document.addEventListener('alpine:init', () => {
         }
       } catch (error) {
         handleError("予約データの取得", error);
+      }
+    },
+
+    // 着付対象のチェック切替。family-Membersの並び順で再構築することで、
+    // 外して付け直した時に配列の並びが変わり未保存扱いが残ってしまうのを防ぐ
+    toggleFittingTarget(name) {
+      const idx = this.form.fittingTargets.indexOf(name);
+      if (idx === -1) {
+        const selected = new Set([...this.form.fittingTargets, name]);
+        this.form.fittingTargets = this.form.familyMembers.map(f => f.name).filter(n => selected.has(n));
+      } else {
+        this.form.fittingTargets.splice(idx, 1);
       }
     },
 

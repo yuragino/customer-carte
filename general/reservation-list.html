@@ -15,7 +15,6 @@
   <link rel="stylesheet" href="https://unpkg.com/sanitize.css">
   <link rel="stylesheet" href="../assets/css/common/layout.css">
   <link rel="stylesheet" href="../assets/css/common/list-page.css">
-  <link rel="stylesheet" href="../assets/css/general/reservation-list.css">
 </head>
 
 <body x-data="app" x-init="init">
@@ -43,41 +42,41 @@
     <table x-show="!isLoading">
       <thead class="bg-gray-100">
         <tr>
-          <th>お客様名</th>
-          <th>お預かり日</th>
-          <th>着付日</th>
-          <th>着付場所</th>
-          <th>操作</th>
+          <th class="pl-6 pr-[1.2rem] py-4">お客様名</th>
+          <th class="px-[1.2rem] py-4">お預かり日</th>
+          <th class="px-[1.2rem] py-4">着付日</th>
+          <th class="px-[1.2rem] py-4 text-left">着付場所</th>
+          <th class="px-[1.2rem] py-4">操作</th>
         </tr>
       </thead>
       <tbody>
         <template x-for="reserve in reservations" :key="reserve.docId">
-          <tr class="border-b" :class="reserve.isPast ? 'bg-gray-100 text-gray-500' : 'bg-white'">
-            <td>
-              <a :href="`./customer-form.html?customerId=${reserve.customerId}`" target="_blank" class="customer-name-link">
+          <tr class="border-b" :class="reserve.isPast ? 'bg-gray-100 text-gray-500' : 'bg-white hover:bg-[#f7faff]'">
+            <td class="pl-6 pr-[1.2rem] py-4 leading-[1.6]">
+              <a :href="`./customer-form.html?customerId=${reserve.customerId}`" target="_blank" class="inline-flex items-center gap-[0.35rem] font-semibold text-blue-600 underline hover:text-blue-800">
                 <span x-text="reserve.name"></span>
-                <i class="fa-solid fa-arrow-up-right-from-square link-icon"></i>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[0.75rem] opacity-70"></i>
               </a>
             </td>
-            <td>
+            <td class="px-[1.2rem] py-4 leading-[1.6] align-top">
               <span x-text="formatDateOnly(reserve.pickupDate)"></span>
-              <div class="time-row" x-show="reserve.hasPickup">
+              <div class="mt-[0.15rem]" x-show="reserve.hasPickup">
                 <span x-text="formatTime(reserve.pickupStartTime)"></span>
                 <span x-show="reserve.endTime">～</span>
                 <span x-text="formatTime(reserve.pickupEndTime)"></span>
               </div>
             </td>
-            <td>
+            <td class="px-[1.2rem] py-4 leading-[1.6] align-top">
               <span x-text="formatDateOnly(reserve.date)"></span>
-              <div class="time-row">
+              <div class="mt-[0.15rem]">
                 <span x-text="formatTime(reserve.startTime)"></span>
                 <span x-show="reserve.endTime">～</span>
                 <span x-text="formatTime(reserve.endTime)"></span>
-                <span class="provisional-badge" x-show="reserve.isProvisional">仮</span>
+                <span class="inline-block align-middle ml-[0.4rem] px-2 py-[0.1rem] text-[0.7rem] font-bold text-pink-600 bg-pink-100 rounded-full" x-show="reserve.isProvisional">仮</span>
               </div>
             </td>
-            <td x-text="reserve.locationLabel === '自宅' ? reserve.address : reserve.location"></td>
-            <td>
+            <td class="px-[1.2rem] py-4 leading-[1.6] text-left" x-text="reserve.locationLabel === '自宅' ? reserve.address : reserve.location"></td>
+            <td class="px-[1.2rem] py-4 leading-[1.6]">
               <a :href="`./reservation-form.html?reservationId=${reserve.docId}`"
                 target="_blank"
                 class="action-btn action-btn-blue">予約編集</a>

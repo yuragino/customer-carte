@@ -21,6 +21,7 @@ document.addEventListener('alpine:init', () => {
     boothOptions: { ...DEFAULT_BOOTH_OPTIONS },
     ...STATUS_MAP,
     openSettings: false,
+    settingsBaseline: null,
     settings: {
       staff: '',
       boothFemale: '',
@@ -91,6 +92,18 @@ document.addEventListener('alpine:init', () => {
       this.staffOptions = staffOptions;
       this.boothOptions = boothOptions;
       this.openSettings = false;
+    },
+
+    openSettingsModal() {
+      this.settingsBaseline = JSON.stringify({ settings: this.settings, prices: this.prices });
+      this.openSettings = true;
+    },
+
+    closeSettings() {
+      const current = JSON.stringify({ settings: this.settings, prices: this.prices });
+      if (current === this.settingsBaseline || confirm('保存されていない変更があります。閉じてもよろしいですか？')) {
+        this.openSettings = false;
+      }
     },
 
     async updateCustomerField(groupId, customerId, field, value, checked = null) {

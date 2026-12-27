@@ -13,7 +13,6 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://unpkg.com/sanitize.css">
   <link rel="stylesheet" href="../assets/css/common/layout.css">
-  <link rel="stylesheet" href="../assets/css/seijinshiki/image-list.css">
 </head>
 
 <body x-data="app">
@@ -30,80 +29,118 @@
         <a :href="`./statistics.html?year=${selectedYear}`">統計情報</a>
         <a :href="`./index.html?year=${selectedYear}`">予約一覧</a>
         <a :href="`./image-list.html?year=${selectedYear}`" class="active">画像一覧</a>
-        <a :href="`./form.html?year=${selectedYear}`" x-show="user">新規登録</a>
+        <a :href="`./form.html?year=${selectedYear}`" :class="{'pointer-events-none opacity-40': !user}">新規登録</a>
       </nav>
     </div>
   </header>
 
-  <main>
-    <template x-if="customers.length > 0">
-      <div class="customer-container">
-        <!-- 上ナビゲーション -->
-        <div class="nav-buttons top-nav mb-4">
-          <button @click="prevCustomer">
-            <i class="fa-solid fa-chevron-left"></i>
-            <span x-text="currentIndex === 0 ? '最後へ' : '前へ'"></span>
-          </button>
-          <h2 class="text-lg font-semibold" x-text="currentCustomer.basicInfo.name"></h2>
-          <button @click="nextCustomer">
-            <span x-text="currentIndex === customers.length - 1 ? '先頭へ' : '次へ'"></span>
-            <i class="fa-solid fa-chevron-right"></i>
-          </button>
+  <main class="max-w-3xl mx-auto my-0 px-4 py-6 pb-20">
+
+    <!-- 一覧表示 -->
+    <template x-if="view === 'list'">
+      <div>
+        <template x-if="customers.length === 0">
+          <p class="text-gray-500 text-center mt-8">データがありません。</p>
+        </template>
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-4">
+          <template x-for="(customer, index) in customers" :key="customer.id">
+            <button type="button" class="flex flex-col items-center gap-2 bg-white rounded-lg shadow-sm p-3 hover:shadow-md transition text-center" @click="openCustomer(index)">
+              <template x-if="customer.media?.imageUrls?.length > 0">
+                <img :src="customer.media.imageUrls[0]" loading="lazy" class="w-full aspect-square object-cover rounded">
+              </template>
+              <template x-if="!(customer.media?.imageUrls?.length > 0)">
+                <div class="w-full aspect-square rounded bg-gray-100 flex items-center justify-center text-gray-400">
+                  <i class="fa-solid fa-image text-2xl"></i>
+                </div>
+              </template>
+              <span class="font-semibold" x-text="customer.basicInfo.name"></span>
+            </button>
+          </template>
         </div>
+      </div>
+    </template>
+
+    <!-- 1人ずつの詳細表示 -->
+    <template x-if="view === 'detail' && customers.length > 0">
+      <div x-effect="renderEmbed()">
+        <!-- 左右移動ボタン -->
+        <button type="button" @click="prevCustomer" class="fixed left-0 top-1/2 -translate-y-1/2 z-30 w-16 h-40 rounded-r-2xl bg-gray-800/70 shadow-lg hover:bg-gray-800/90 transition flex items-center justify-center text-white text-3xl" aria-label="前の人">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button type="button" @click="nextCustomer" class="fixed right-0 top-1/2 -translate-y-1/2 z-30 w-16 h-40 rounded-l-2xl bg-gray-800/70 shadow-lg hover:bg-gray-800/90 transition flex items-center justify-center text-white text-3xl" aria-label="次の人">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <h2 class="text-lg font-semibold text-center mb-4" x-text="currentCustomer.basicInfo.name"></h2>
 
         <!-- 画像 -->
-        <template x-if="currentCustomer.media.imageUrls.length > 0">
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-2">
           <template x-for="url in currentCustomer.media.imageUrls" :key="url">
-            <div class="media-item">
-              <img :src="url" @click="openImageModal(url)" loading="lazy">
-            </div>
+            <img :src="url" @click="openImageModal(url)" loading="lazy" class="w-full aspect-square object-cover rounded cursor-pointer">
           </template>
+        </div>
+
+        <!-- 画像も動画も無い場合 -->
+        <template x-if="(currentCustomer.media.imageUrls?.length ?? 0) === 0 && (currentCustomer.media.videoUrls?.length ?? 0) === 0">
+          <p class="text-gray-400 text-center mt-6">画像・動画は登録されていません</p>
         </template>
 
         <!-- 動画 -->
         <template x-if="currentCustomer.media.videoUrls?.length > 0">
-          <template x-for="url in currentCustomer.media.videoUrls" :key="url">
-            <div class="media-item">
-              <video :src="url" controls></video>
-            </div>
-          </template>
+          <div class="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-2 mt-4">
+            <template x-for="url in currentCustomer.media.videoUrls" :key="url">
+              <video :src="url" controls class="w-full rounded"></video>
+            </template>
+          </div>
         </template>
 
-        <!-- 画像も動画も無い場合 -->
-        <template x-if="(currentCustomer.media.imageUrls.length === 0) && currentCustomer.media.videoUrls.length === 0">
-          <div class="media-item flex flex-col items-center justify-center text-gray-400">画像・動画は登録されていません</div>
+        <!-- 動画リンク（YouTubeは埋め込み、それ以外はリンクのみ） -->
+        <template x-if="getLinkType(currentCustomer.media.youtubeLink) === 'youtube'">
+          <div class="relative w-full mt-4" style="padding-top:56.25%">
+            <iframe
+              class="absolute inset-0 w-full h-full rounded"
+              :src="`https://www.youtube.com/embed/${extractYouTubeId(currentCustomer.media.youtubeLink)}`"
+              title="YouTube video player"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>
         </template>
-
-        <!-- Youtube -->
-        <div class="youtube-wrapper" x-show="currentCustomer.media.youtubeLink">
-          <iframe
-            :src="`https://www.youtube.com/embed/${extractYouTubeId(currentCustomer.media.youtubeLink)}`"
-            title="YouTube video player"
-            frameborder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen>
-          </iframe>
-        </div>
-
-        <!-- ナビゲーション -->
-        <div class="nav-buttons top-nav">
-          <button @click="prevCustomer">
-            <i class="fa-solid fa-chevron-left"></i>
-            <span x-text="currentIndex === 0 ? '最後へ' : '前へ'"></span>
-          </button>
-          <h2 class="text-lg font-semibold" x-text="currentCustomer.basicInfo.name"></h2>
-          <button @click="nextCustomer">
-            <span x-text="currentIndex === customers.length - 1 ? '先頭へ' : '次へ'"></span>
-            <i class="fa-solid fa-chevron-right"></i>
-          </button>
-        </div>
+        <template x-if="getLinkType(currentCustomer.media.youtubeLink) === 'tiktok'">
+          <div class="mt-4 flex flex-col items-center gap-2">
+            <a :href="currentCustomer.media.youtubeLink" target="_blank" class="inline-flex items-center gap-2 text-blue-600 hover:underline text-sm">
+              <i class="fa-brands fa-tiktok"></i> TikTokでこのリンクを開く
+            </a>
+            <blockquote class="tiktok-embed" :cite="currentCustomer.media.youtubeLink" style="max-width:605px;min-width:325px;">
+              <section>
+                <a :href="currentCustomer.media.youtubeLink" target="_blank">TikTokで見る</a>
+              </section>
+            </blockquote>
+          </div>
+        </template>
+        <template x-if="getLinkType(currentCustomer.media.youtubeLink) === 'instagram'">
+          <div class="mt-4 flex flex-col items-center gap-2">
+            <a :href="currentCustomer.media.youtubeLink" target="_blank" class="inline-flex items-center gap-2 text-blue-600 hover:underline text-sm">
+              <i class="fa-brands fa-instagram"></i> Instagramでこのリンクを開く
+            </a>
+            <blockquote class="instagram-media" :data-instgrm-permalink="currentCustomer.media.youtubeLink" style="max-width:540px;min-width:326px;width:100%;">
+              <a :href="currentCustomer.media.youtubeLink" target="_blank">Instagramで見る</a>
+            </blockquote>
+          </div>
+        </template>
+        <template x-if="currentCustomer.media.youtubeLink && getLinkType(currentCustomer.media.youtubeLink) === 'other'">
+          <a :href="currentCustomer.media.youtubeLink" target="_blank" class="mt-4 inline-flex items-center gap-2 text-blue-600 hover:underline">
+            <i class="fa-solid fa-link"></i>
+            動画リンクを開く
+          </a>
+        </template>
+      </div>
     </template>
 
-    <p x-show="customers.length === 0" class="text-gray-500 text-center mt-8">データがありません。</p>
-
     <!-- 拡大画像モーダル -->
-    <div x-show="selectedImageUrl" class="image-modal" @click.self="selectedImageUrl = null">
-      <img :src="selectedImageUrl" class="modal-img" />
+    <div x-show="selectedImageUrl" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50" @click.self="selectedImageUrl = null">
+      <img :src="selectedImageUrl" class="max-w-[90vw] max-h-[90vh] object-contain" />
     </div>
   </main>
 </body>

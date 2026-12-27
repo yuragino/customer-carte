@@ -20,11 +20,17 @@ td {
   vertical-align: middle;
 }
 
-/* 担当者列は中身（チェックボックス）に合わせて縮め、余白が伸びないようにする */
-th:nth-child(5),
-td:nth-child(5) {
+/* 担当者・ブース等の割り当て列は中身（チェックボックス/セレクト）に合わせて縮め、余白が伸びないようにする */
+th.col-shrink,
+td.col-shrink {
   width: 1%;
   white-space: nowrap;
+}
+
+/* 他の列と幅を揃えたい列（成人式一覧：来店予定・ブース・肌着・送り出し） */
+th.col-time,
+td.col-time {
+  width: 90px;
 }
 
 thead th {
@@ -98,17 +104,21 @@ select {
   display: inline-block;
 }
 
-/* 性別ハイライト */
+/* 性別ハイライト（印刷時も背景色が消えないように強制表示） */
 .gender-male {
   background-color: #3498db20;
   padding: 0.2rem 0.4rem;
   border-radius: 4px;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
 }
 
 .gender-female {
   background-color: rgba(233, 30, 98, 0.094);
   padding: 0.2rem 0.4rem;
   border-radius: 4px;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
 }
 
 /* 備考の省略表示（クリックでモーダル表示） */

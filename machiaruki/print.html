@@ -13,39 +13,49 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="https://unpkg.com/sanitize.css">
 <link rel="stylesheet" href="../assets/css/common/layout.css">
-<link rel="stylesheet" href="../assets/css/machiaruki/print.css">
+<style>
+  @media print {
+    @page { size: A4; margin: 0 10mm; }
+  }
+</style>
 </head>
 
-<body x-data="printView">
-  <main class="page">
-    <header class="page-header">
-      <h1 class="text-2xl">まち歩き予約受付</h1>
-      <div class="print-button-container">
+<body x-data="printView" class="bg-[#f4f4f4] print:bg-white">
+  <header class="header print:hidden">
+    <div class="header-inner">
+      <h1 class="header-title"><a href="../index.html">着付予約管理</a></h1>
+      <div class="header-controls">
         <button @click="window.print()" class="print-btn"><i class="fa-solid fa-print"></i> このページを印刷</button>
       </div>
+    </div>
+  </header>
+
+  <main class="page max-w-[210mm] w-full print:w-full min-h-[297mm] print:min-h-0 mx-auto my-0 p-0 bg-white shadow-[0_0_15px_rgba(0,0,0,0.1)] print:shadow-none box-border text-black font-['Helvetica_Neue',Arial,'Hiragino_Sans',Meiryo,sans-serif] text-base leading-relaxed">
+    <header class="flex justify-between items-center border-b-[3px] border-[#333] pb-2 mb-2">
+      <h1 class="text-2xl text-[#4a4a4a] font-semibold print:text-black">まち歩き予約受付</h1>
     </header>
 
-    <section class="info-section">
-      <table class="info-table">
+    <section class="my-[5mm]">
+      <table class="w-full border-collapse">
         <tr>
-          <th>来店日時</th>
-          <td x-text="formatFullDateTime(representative.visitDateTime)"></td>
-          <th>代表者名</th>
-          <td
-            x-text="representative.kana ? `${representative.name} 様 (${representative.kana})` : `${representative.name} 様`" style="font-weight: bold;">
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold w-[17%]">来店日時</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top w-[35%]" x-text="representative.visitDateTime ? formatFullDateTime(representative.visitDateTime) : ''"></td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold w-[17%]">代表者名</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top w-[35%] font-bold"
+            x-text="representative.kana ? `${representative.name} 様 (${representative.kana})` : `${representative.name} 様`">
           </td>
         </tr>
         <tr>
-          <th>仕上がり時間</th>
-          <td x-text="formatTime(representative.finishTime)"></td>
-          <th>お戻り予定</th>
-          <td x-text="formatTime(representative.returnTime)"></td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">仕上がり時間</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="representative.finishTime ? formatTime(representative.finishTime) : ''"></td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">お戻り予定</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="representative.returnTime ? formatTime(representative.returnTime) : ''"></td>
         </tr>
         <tr>
-          <th>予約方法</th>
-          <td x-text="representative.reservationMethod || '-'"></td>
-          <th>人数</th>
-          <td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">予約方法</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="representative.reservationMethod || ''"></td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">人数</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top">
             <span x-show="femaleCount > 0">
               女性: <span x-text="femaleCount"></span>名
             </span>
@@ -56,27 +66,27 @@
           </td>
         </tr>
         <tr>
-          <th>電話番号</th>
-          <td x-text="representative.phone || '-'"></td>
-          <th>住所</th>
-          <td x-text="representative.address || '-'"></td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">電話番号</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="representative.phone || ''"></td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">住所</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="representative.address || ''"></td>
         </tr>
         <tr>
-          <th>交通手段</th>
-          <td x-text="representative.transportation || '-'"></td>
-          <th>LINE</th>
-          <td x-text="representative.lineType || '-'"></td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">交通手段</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="representative.transportation || ''"></td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">LINE</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" x-text="representative.lineType || ''"></td>
         </tr>
         <tr>
-          <th>備考</th>
-          <td colspan="3" x-text="representative.notes || '特になし'"></td>
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">備考</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top whitespace-pre-wrap break-all" colspan="3" x-text="representative.notes || '特になし'"></td>
         </tr>
         <tr>
-          <th>お伝え事項</th>
-          <td colspan="3">
-            <ul class="checklist">
+          <th class="border border-[#ddd] p-[10px] text-left align-top whitespace-nowrap bg-[#f9f9f9] font-semibold">お伝え事項</th>
+          <td class="border border-[#ddd] p-[10px] text-left align-top" colspan="3">
+            <ul class="list-none p-0 m-0 flex flex-wrap gap-[15px]">
               <template x-for="[key, value] in Object.entries(representative.checkpoints || {})">
-                <li x-show="value">
+                <li x-show="value" class="inline-flex items-center gap-1.5">
                   <i class="fa-regular fa-square-check"></i>
                   <span x-text="getCheckpointLabel(key)"></span>
                 </li>
@@ -87,55 +97,54 @@
       </table>
     </section>
 
-    <div class="customers-container">
+    <div>
       <template x-for="(customer, index) in customers" :key="customer.id">
-        <div class="customer-card">
-          <div class="customer-card-inner">
-            <div class="customer-info">
-              <h3 class="customer-name"><i class="fa-solid fa-user"></i>
+        <div class="border border-[#ccc] print:border-[#999] rounded-lg mb-[5mm] p-4 break-inside-avoid">
+          <div class="grid grid-cols-2 gap-6">
+            <div>
+              <h3 class="text-base border-b border-[#eee] font-semibold print:text-black mb-1">
+                <i class="fa-solid fa-user text-[#888] mr-[3px]"></i>
                 <span x-text="customer.name"></span> 様
                 <template x-if="customer.gender">
-                  <span class="gender-tag" x-text="customer.gender === 'female' ? '（女性）' : '（男性）'"></span>
+                  <span class="text-sm text-[#555] ml-2" x-text="customer.gender === 'female' ? '（女性）' : '（男性）'"></span>
                 </template>
               </h3>
-              <div class="customer-details">
-                <div x-show="customer.dressingType" class="detail-row">
-                  <span class="label">着付種別：</span>
-                  <span class="value" x-text="customer.dressingType"></span>
-                  <span class="value" x-text="`(${customer.dressingPrice.toLocaleString()}円)`"></span>
+              <div class="flex flex-col gap-[2mm] py-[5mm]">
+                <div x-show="customer.dressingType">
+                  <span>着付種別：</span>
+                  <span class="font-bold" x-text="customer.dressingType"></span>
+                  <span class="font-bold" x-text="`(${customer.dressingPrice.toLocaleString()}円)`"></span>
                 </div>
 
-                <div x-show="customer.bodyShape || customer.weight" class="detail-row">
-                  <span class="label">体型：</span>
-                  <span class="value"
-                    x-text="`${customer.bodyShape || '-'} / ${customer.weight || '-'}${customer.gender === 'female' ? '号' : 'kg'}`"></span>
+                <div x-show="customer.bodyShape || customer.weight">
+                  <span>体型：</span>
+                  <span class="font-bold"
+                    x-text="`${customer.bodyShape || ''} / ${customer.weight || ''}${customer.gender === 'female' ? '号' : 'kg'}`"></span>
                 </div>
 
-                <div x-show="customer.height || customer.footSize" class="detail-row">
-                  <span class="label">サイズ：</span>
-                  <span class="value"
-                    x-text="`身長 ${customer.height || '-'}cm / 足 ${customer.footSize || '-'}cm`"></span>
+                <div x-show="customer.height || customer.footSize">
+                  <span>サイズ：</span>
+                  <span class="font-bold"
+                    x-text="`身長 ${customer.height || ''}cm / 足 ${customer.footSize || ''}cm`"></span>
                 </div>
 
-                <div x-show="customer.additionalRentals && customer.additionalRentals.length > 0" class="rental-list detail-row">
-                  <span class="label">オプション・追加レンタル：</span>
-                  <span class="value">
+                <div class="flex items-center" x-show="customer.additionalRentals && customer.additionalRentals.length > 0">
+                  <span>オプション・追加レンタル：</span>
+                  <ul class="list-none flex font-bold">
                     <template x-for="item in customer.additionalRentals" :key="item.name">
-                      <span class="rental-item" x-text="`${item.name} (${formatYen(item.price.toLocaleString())})`"></span>
+                      <li class="mr-2" x-text="`${item.name} (${formatYen(item.price.toLocaleString())})`"></li>
                     </template>
-                  </span>
+                  </ul>
                 </div>
               </div>
               <span class="font-bold" x-text="formatYen(customerTotalAdjusted(customer))"></span>
               <span class="text-gray-500 text-xs" x-text="customer.discountAmount>0 ? '(値引:'+formatYen(customer.discountAmount)+')' : ''"></span>
             </div>
-            <div class="customer-images" x-show="customer.imageUrls && customer.imageUrls.length > 0">
+            <div class="flex flex-wrap gap-[10px] content-start" x-show="customer.imageUrls && customer.imageUrls.length > 0">
               <template x-for="src in customer.imageUrls">
-                <div class="image-wrapper">
-                  <a :href="src" target="_blank">
-                    <img :src="src" alt="アップロード画像">
-                  </a>
-                </div>
+                <a :href="src" target="_blank" class="w-[calc(50%-5px)]">
+                  <img :src="src" alt="アップロード画像" class="w-full h-auto rounded border border-[#ddd]">
+                </a>
               </template>
             </div>
           </div>
@@ -143,9 +152,9 @@
       </template>
     </div>
 
-    <div class="page-footer">
-      <h2><i class="fa-solid fa-yen-sign"></i>グループ合計金額</h2>
-      <div class="total-amount" x-text="formatYen(groupTotalPrepayment)">
+    <div class="flex justify-between items-center mt-[5mm]">
+      <h2 class="text-sm font-semibold tracking-wide text-gray-500">グループ合計金額</h2>
+      <div class="flex gap-[10mm] text-right text-lg" x-text="formatYen(groupTotalPrepayment)">
       </div>
     </div>
   </main>
